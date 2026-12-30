@@ -2,8 +2,6 @@
 
 # AvioWeave Watercraft
 
-> **Working codename — not yet confirmed by Lewis.**
-
 Canoes, kayaks and small boats for browser flight sims and the county sim. Part of the
 [AvioWeave](https://github.com/avioweave) family. All AvioWeave libraries:
 https://github.com/avioweave and https://avioweave.github.io/
