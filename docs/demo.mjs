@@ -4,6 +4,7 @@ import { createRowboatHull } from './src/rowboat.mjs';
 import { createJonboatHull } from './src/jonboat.mjs';
 import { createMotorboat } from './src/motorboat.mjs';
 import { createJetSki } from './src/jetski.mjs';
+import { createSailboat } from './src/sailboat.mjs';
 
 const canvas = document.querySelector('#scene');
 const ctx = canvas.getContext('2d');
@@ -26,6 +27,8 @@ const presets = {
     title: 'A motorboat with a pilothouse.', description: 'Sculpted chine hull, recessed deck, upholstered seats, helm, framed glazing, cabin roof, bow rails and an outboard.', note: 'Materials and fittings are actual rendered geometry. Propulsion and flotation remain visual only.' },
   jetski: { length: 3.2, beam: 1.15, draft: 0.2, stations: 16, factory: createJetSki,
     title: 'A jet ski built for one or two.', description: 'A closed sculpted bow meets recessed footwells, an upholstered saddle, console and handlebars; the jet outlet sits aft.', note: 'Personal watercraft geometry, not a powered motion or wake simulation.' },
+  sailboat: { length: 5.2, beam: 1.7, draft: 0.3, stations: 16, factory: createSailboat,
+    title: 'A sailboat with a working silhouette.', description: 'A broad cockpit, deck, fin keel, mast, boom and curved sailcloth panels build the rig above a shaped hull.', note: 'Visual rigging only: sails do not trim or generate forces.' },
 };
 let lastFrame = 0;
 
@@ -74,8 +77,10 @@ function draw(time) {
   const h = canvas.clientHeight;
   ctx.clearRect(0, 0, w, h);
   const cx = w * 0.5;
-  const cy = h * 0.52;
-  const scale = Math.min(w / 6.9, h / 2.6);
+  const maxHeight = Math.max(...hull.vertices.map(v => v[2]));
+  const tall = maxHeight > 2;
+  const cy = h * (tall ? .79 : .52);
+  const scale = Math.min(w / 6.9, h / (tall ? maxHeight * 1.16 : 2.6));
   const camera = hull.vertices.map(([x, y, z]) => {
     const rx = x * Math.cos(yaw) - y * Math.sin(yaw);
     const ry = x * Math.sin(yaw) + y * Math.cos(yaw);

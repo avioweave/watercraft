@@ -53,7 +53,7 @@ Lewis's deduplicated request (implemented types checked; others remain planned):
 - [x] Canoe, kayak, rowboat, jonboat (earlier hull studies)
 - [x] Motorboat / motor boat (pilothouse scene)
 - [x] Jet ski / personal watercraft (closed foredeck, footwells, saddle, handlebars, jet outlet)
-- [ ] Sailboat
+- [x] Sailboat (cockpit, keel, mast, boom, main and jib sailcloth, stays)
 - [ ] Speedboat
 - [ ] Tour boat
 - [ ] Surfboard
