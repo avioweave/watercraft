@@ -52,7 +52,7 @@ The new `createMotorboat` scene returns the existing `vertices`, `triangles`, an
 Lewis's deduplicated request (implemented types checked; others remain planned):
 - [x] Canoe, kayak, rowboat, jonboat (earlier hull studies)
 - [x] Motorboat / motor boat (pilothouse scene)
-- [ ] Jet ski / personal watercraft
+- [x] Jet ski / personal watercraft (closed foredeck, footwells, saddle, handlebars, jet outlet)
 - [ ] Sailboat
 - [ ] Speedboat
 - [ ] Tour boat

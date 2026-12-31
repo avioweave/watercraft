@@ -3,6 +3,7 @@ import { createKayakHull } from './src/kayak.mjs';
 import { createRowboatHull } from './src/rowboat.mjs';
 import { createJonboatHull } from './src/jonboat.mjs';
 import { createMotorboat } from './src/motorboat.mjs';
+import { createJetSki } from './src/jetski.mjs';
 
 const canvas = document.querySelector('#scene');
 const ctx = canvas.getContext('2d');
@@ -23,6 +24,8 @@ const presets = {
     title: 'A jonboat, flat and practical.', description: 'A shallow flat-bottomed hull with squared ends and an open interior, generated from six-point sections.', note: 'This flat-bottomed mesh is visual geometry, not a loading or flotation model.' },
   motorboat: { length: 6, beam: 2.2, draft: 0.35, stations: 16, factory: createMotorboat,
     title: 'A motorboat with a pilothouse.', description: 'Sculpted chine hull, recessed deck, upholstered seats, helm, framed glazing, cabin roof, bow rails and an outboard.', note: 'Materials and fittings are actual rendered geometry. Propulsion and flotation remain visual only.' },
+  jetski: { length: 3.2, beam: 1.15, draft: 0.2, stations: 16, factory: createJetSki,
+    title: 'A jet ski built for one or two.', description: 'A closed sculpted bow meets recessed footwells, an upholstered saddle, console and handlebars; the jet outlet sits aft.', note: 'Personal watercraft geometry, not a powered motion or wake simulation.' },
 };
 let lastFrame = 0;
 
