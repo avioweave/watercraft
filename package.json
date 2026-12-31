@@ -5,5 +5,11 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test"
+  },
+  "devDependencies": {
+    "three": "^0.170.0"
+  },
+  "peerDependencies": {
+    "three": ">=0.160.0"
   }
 }

@@ -25,9 +25,13 @@ test('published docs demo uses a self-contained mirror of the real hull module',
   assert.match(html, /data-craft="jetski"/);
   assert.match(html, /data-craft="sailboat"/);
   assert.equal(read('docs/src/sailboat.mjs'), read('src/sailboat.mjs'));
-  assert.match(read('docs/demo.mjs'), /maxHeight/);
+  assert.match(html, /type="importmap"/);
+  assert.match(read('docs/demo.mjs'), /new THREE\.WebGLRenderer/);
+  assert.match(read('docs/demo.mjs'), /toThreeWatercraft/);
+  assert.equal(read('docs/src/three.mjs'), read('src/three.mjs'));
+  assert.ok(read('docs/vendor/three.module.js').length>100000);
   assert.equal(read('docs/src/jetski.mjs'), read('src/jetski.mjs'));
   assert.match(html, /id="craft-search"/);
-  assert.match(read('docs/demo.mjs'), /faceMaterials\[face\.i\]/);
+  assert.match(read('docs/demo.mjs'), /createMotorboat/);
   for (const module of ['motorboat','scene']) assert.equal(read(`docs/src/${module}.mjs`), read(`src/${module}.mjs`));
 });

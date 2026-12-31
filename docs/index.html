@@ -7,6 +7,7 @@
   <title>Watercraft — AvioWeave</title>
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
   <style>#craft-search{width:100%;padding:9px 12px;border:1px solid #5b8791;background:#102d3e;color:#e7f0ef;border-radius:4px;margin:7px 0 12px}.craft-picker [hidden]{display:none!important}</style>
 </head>
 <body>
@@ -14,7 +15,7 @@
   <main>
     <div class="intro"><div><div class="eyebrow">PROCEDURAL HULL LIBRARY · WORKING STUDIES</div><h1 id="craft-title">A canoe, shaped in code.</h1><p id="craft-description">Adjust the proportions and turn the model. This open-top mesh is generated here in your browser, not loaded from a model file.</p></div><div class="stamp"><span id="craft-number">01</span> <small id="craft-label">/ CANOE</small></div></div>
     <div class="workbench">
-      <section class="viewport" aria-label="3D-style canoe preview"><canvas id="scene" aria-label="Rotating procedural canoe hull"></canvas><div class="water-label">WATERLINE <span>────────</span> Z = 0</div><div class="view-hint">DRAG TO ROTATE · AUTO-ROTATE <span id="spin-state">ON</span></div></section>
+      <section class="viewport" aria-label="Interactive WebGL 3D watercraft preview"><canvas id="scene" aria-label="Interactive WebGL 3D motorboat model"></canvas><div class="water-label">WATERLINE <span>────────</span> Z = 0</div><div class="view-hint">DRAG TO ORBIT · SCROLL TO ZOOM · AUTO-ROTATE <span id="spin-state">ON</span></div></section>
       <aside class="controls"><div class="panel-head"><span>HULL PARAMETERS</span><span>LIVE</span></div>
         <label for="craft-search">Find craft</label><input id="craft-search" type="search" placeholder="Search craft…" autocomplete="off">
         <div class="craft-picker" role="group" aria-label="Choose a boat type"><button type="button" data-craft="canoe" class="active" aria-pressed="true">Canoe</button><button type="button" data-craft="kayak" aria-pressed="false">Kayak</button><button type="button" data-craft="rowboat" aria-pressed="false">Rowboat</button><button type="button" data-craft="jonboat" aria-pressed="false">Jonboat</button><button type="button" data-craft="motorboat" aria-pressed="false">Motorboat</button><button type="button" data-craft="jetski" aria-pressed="false">Jet ski</button><button type="button" data-craft="sailboat" aria-pressed="false">Sailboat</button></div>
@@ -26,7 +27,7 @@
         <p class="note" id="craft-note">A visual geometry prototype—not a buoyancy or paddling simulation. More craft are being added one type at a time.</p>
       </aside>
     </div>
-    <footer><span>GENERATED HULLS · OPEN COCKPIT · NO EXTERNAL 3D ENGINE</span><a href="https://github.com/avioweave/watercraft">VIEW SOURCE ↗</a></footer>
+    <footer><span>PROCEDURAL MESHES · THREE.JS WEBGL · NO WATER PHYSICS</span><a href="https://github.com/avioweave/watercraft">VIEW SOURCE ↗</a></footer>
   </main>
   <script type="module" src="./demo.mjs"></script>
 </body>

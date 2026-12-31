@@ -37,7 +37,8 @@ const { vertices, triangles, gunwales } = createCanoeHull({
 length, beam, and draft or drag to rotate. The `docs/` demo uses a checked-in mirror
 of the source module because Pages publishes only that directory. Run `npm run build`
 after source/icon changes, then `npm test` (Node's built-in test runner) before
-committing. No package install or external rendering engine is needed.
+committing. Run `npm ci` first to install the pinned Three.js dev dependency for
+build/test; the Pages output vendors its browser module, controls and license.
 
 This is visual geometry, **not** a buoyancy, water-current, or paddling simulation.
 Equipment and behavior from the vision below remain future work.
@@ -53,7 +54,9 @@ All return `vertices`, `triangles`, and port/starboard `gunwales`; the kayak als
 
 ## Working scenes and requested craft
 
-The new `createMotorboat` scene returns the existing `vertices`, `triangles`, and `gunwales` plus `faceMaterials`, named `materials` (color, roughness, finish, optional opacity), and `components` mapping semantic fittings to face indices. Coordinates are metres; +X is bow, +Y starboard, +Z up. The browser painter consumes material colors/opacity and lights the faces; it does not provide physically based reflections. The pilothouse motorboat has a station-lofted chine, inset deck, attached seats and helm, glazing connected to a cabin and roof, rails and a stylized outboard.
+The new `createMotorboat` scene returns the existing `vertices`, `triangles`, and `gunwales` plus `faceMaterials`, named `materials` (color, roughness, finish, optional opacity), and `components` mapping semantic fittings to face indices. Coordinates are metres; +X is bow, +Y starboard, +Z up. The pilothouse motorboat has a station-lofted chine, inset deck, attached seats and helm, glazing connected to a cabin and roof, rails and a stylized outboard.
+
+The `src/three.mjs` adapter turns these component scenes into a real `THREE.Group` containing `THREE.BufferGeometry` and lit `THREE.MeshStandardMaterial` meshes. It maps source +Z up to Three.js +Y up. Install `three` in a consuming sim (peer dependency) and call `toThreeWatercraft(createMotorboat(options))`, `toThreeWatercraft(createJetSki(options))`, or `toThreeWatercraft(createSailboat(options))`. Components are named Mesh children (`windshield`, `roof`, `port-seat`, etc.); a component with multiple materials also has `component:material` children and all pieces carry `userData.component`. Materials are shared within a group. Dispose geometries/materials when replacing a group. The Pages preview is lit WebGL with orbit and zoom; `docs/vendor` mirrors the pinned Three.js package and its MIT license. The scene geometry is still stylized; there are no PBR texture maps, realistic water or propulsion forces.
 
 Lewis's deduplicated request (implemented types checked; others remain planned):
 - [x] Canoe, kayak, rowboat, jonboat (earlier hull studies)
