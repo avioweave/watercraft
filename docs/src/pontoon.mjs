@@ -20,7 +20,7 @@ export function createPontoon({length=5.5,beam=2.4,draft=.33,stations=16,outboar
       rings.push(ring);
     }
     const name=side<0?'port-float':'starboard-float';
-    for(let i=0;i<stations;i++)for(let j=0;j<12;j++)quad(rings[i][j],rings[i+1][j],rings[i+1][(j+1)%12],rings[i][(j+1)%12],j<6?'gelcoat':'bottom',name);
+    for(let i=0;i<stations;i++)for(let j=0;j<12;j++)quad(rings[i][(j+1)%12],rings[i+1][(j+1)%12],rings[i+1][j],rings[i][j],j<6?'gelcoat':'bottom',name);
     const cap=(ring,x)=>{for(let j=0;j<12;j++)face([ring[j],ring[(j+1)%12],[x,centerY,cz]],'gelcoat',name);};
     cap(rings[0],-length*.5-.012);cap(rings[stations],length*.5+.012);
     tubes.push({centerY,top:cz+rz});
@@ -80,7 +80,6 @@ export function createPontoon({length=5.5,beam=2.4,draft=.33,stations=16,outboar
   quad([-length*.105,edge,deckBottom],[length*.105,edge,deckBottom],[length*.105,outer,.035],[-length*.105,outer,.035],'metal','boarding-step');
   const bowLeft=[length*.43,-half*.92,deckTop+.38],bowRight=[length*.43,half*.92,deckTop+.38];
   tube(bowLeft,bowRight,.017,'metal','bow-rail');
-  for(const side of [-1,1])tube([length*.43,side*half*.92,deckTop], [length*.43,side*half*.92,deckTop+.38],.017,'metal','bow-rail');
   // Four deck-mounted bimini posts terminate at the cloth canopy corners.
   const xA=-length*.18,xB=length*.22,canopyY=half*.78;
   for(const x of [xA,xB])for(const side of [-1,1])tube([x,side*canopyY,deckTop],[x,side*canopyY,1.68],.024,'metal','canopy-post');

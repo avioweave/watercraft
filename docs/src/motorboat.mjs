@@ -27,7 +27,7 @@ export function createMotorboat({length=6,beam=2.2,draft=0.35,stations=16,outboa
   }
   scene.gunwales.port=[]; scene.gunwales.starboard=[];
   for(let i=0;i<stations;i++) for(let j=0;j<6;j++) {
-    quad(rings[i][j],rings[i+1][j],rings[i+1][j+1],rings[i][j+1],j===2||j===3?'bottom':'gelcoat','hull');
+    quad(rings[i][j+1],rings[i+1][j+1],rings[i+1][j],rings[i][j],j===2||j===3?'bottom':'gelcoat','hull');
   }
   for(let j=0;j<6;j++) {
     quad(rings[0][j],rings[0][j+1],[rings[0][j+1][0]-.015,rings[0][j+1][1],floor],[rings[0][j][0]-.015,rings[0][j][1],floor],'gelcoat','transom');
@@ -36,7 +36,7 @@ export function createMotorboat({length=6,beam=2.2,draft=0.35,stations=16,outboa
   // Sides of the raised transom remain closed, with a port boarding notch.
   const gate=outboards===1?[-half*.68,-half*.34]:[-Math.min(.28,half*.25),Math.min(.28,half*.25)];
   for(const [a,b] of [[-half,gate[0]],[gate[1],half]])
-    quad([-length*.5-.012,a,floor],[-length*.5-.012,b,floor],[-length*.5-.012,b,rim+.13],[-length*.5-.012,a,rim+.13],'gelcoat','transom');
+    quad([-length*.5-.012,a,floor],[-length*.5-.012,a,rim+.13],[-length*.5-.012,b,rim+.13],[-length*.5-.012,b,floor],'gelcoat','transom');
   // One grounded aft sole; the separate cabin sole begins at the door threshold.
   const cabA=length*.04,cabB=length*.31,h=half*.70;
   quad([-length*.48,-half*.72,floor],[cabA,-half*.72,floor],[cabA,half*.72,floor],[-length*.48,half*.72,floor],'deck','deck');
@@ -66,7 +66,7 @@ export function createMotorboat({length=6,beam=2.2,draft=0.35,stations=16,outboa
   const doorHalf=Math.min(.41,h*.62);
   // Segmented fixed skin leaves the complete aft doorway open, floor to roof.
   quad([cabA,-h,floor],[cabB,-h,floor],[cabB,-h,.48],[cabA,-h,.48],'gelcoat','cabin');
-  quad([cabA,h,floor],[cabB,h,floor],[cabB,h,.48],[cabA,h,.48],'gelcoat','cabin');
+  quad([cabA,h,.48],[cabB,h,.48],[cabB,h,floor],[cabA,h,floor],'gelcoat','cabin');
   quad([cabB,-h,floor],[cabB,h,floor],[cabB,h,.48],[cabB,-h,.48],'gelcoat','cabin');
   for(const [lo,hi] of [[-h,-doorHalf],[doorHalf,h]])
     quad([cabA,lo,floor],[cabA,hi,floor],[cabA,hi,.48],[cabA,lo,.48],'gelcoat','cabin');
@@ -78,8 +78,9 @@ export function createMotorboat({length=6,beam=2.2,draft=0.35,stations=16,outboa
     const a0=[cabA,y,.48],a1=[cabA+.09,y,roofZ-.055];
     const mid0=[split,y,.48],mid1=[split-.015,y,roofZ-.055];
     const b0=[cabB,y,.48],b1=[cabB-.12,y,roofZ-.055];
-    quad(a0,mid0,mid1,a1,'glass','windshield');
-    quad(mid0,b0,b1,mid1,'glass','windshield');
+    const aftPane=[a0,mid0,mid1,a1],forwardPane=[mid0,b0,b1,mid1];
+    quad(...(s<0?aftPane:aftPane.reverse()),'glass','windshield');
+    quad(...(s<0?forwardPane:forwardPane.reverse()),'glass','windshield');
     for(const [p,q] of [[a0,a1],[mid0,mid1],[b0,b1],[a0,b0],[a1,b1]]) tube(p,q,.021,'metal','window-frame');
     // A dark waistline makes the glazing read as an aperture in a real cabin shell.
     tube([cabA,y,.48],[cabB,y,.48],.025,'shadow','window-frame');
@@ -89,8 +90,8 @@ export function createMotorboat({length=6,beam=2.2,draft=0.35,stations=16,outboa
   quad(frontMidLow,[cabB,h,.48],[cabB-.12,h,roofZ-.055],frontMidTop,'glass','windshield');
   for(const [lo,hi] of [[-h,-doorHalf],[doorHalf,h]]) {
     quad([cabA,lo,.48],[cabA,hi,.48],[cabA+.09,hi,roofZ-.055],[cabA+.09,lo,roofZ-.055],'glass','windshield');
-    tube([cabA,lo,.48],[cabA+.09,lo,roofZ-.055],.021,'metal','door-jamb');
-    tube([cabA,hi,.48],[cabA+.09,hi,roofZ-.055],.021,'metal','door-jamb');
+    if(Math.abs(lo)<h)tube([cabA,lo,.48],[cabA+.09,lo,roofZ-.055],.021,'metal','door-jamb');
+    if(Math.abs(hi)<h)tube([cabA,hi,.48],[cabA+.09,hi,roofZ-.055],.021,'metal','door-jamb');
   }
   for(const [p,q] of [[frontMidLow,frontMidTop],[frontLow,[cabB,h,.48]],[frontTop,[cabB-.12,h,roofZ-.055]],[[cabA+.09,-h,roofZ-.055],[cabA+.09,h,roofZ-.055]]]) tube(p,q,.021,'metal','window-frame');
   box([cabA+.035,-h-.045,roofZ-.06],[cabB-.055,h+.045,roofZ+.045],'gelcoat','roof');

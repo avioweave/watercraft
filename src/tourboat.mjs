@@ -16,7 +16,7 @@ export function createTourBoat({length=11.4,beam=3.2,draft=.55,stations=24}={}) 
   }
   for(let i=0;i<stations;i++){
     const a=rings[i],b=rings[i+1];
-    for(let j=0;j<6;j++)quad(a[j],b[j],b[j+1],a[j+1],j===2||j===3?'bottom':'gelcoat','hull');
+    for(let j=0;j<6;j++)quad(a[j+1],b[j+1],b[j],a[j],j===2||j===3?'bottom':'gelcoat','hull');
     for(const j of [0,6]){
       const p=a[j],q=b[j];
       quad(p,q,[q[0],q[1]*.985,q[2]-.075],[p[0],p[1]*.985,p[2]-.075],'accent','sheer-stripe');
@@ -24,29 +24,31 @@ export function createTourBoat({length=11.4,beam=3.2,draft=.55,stations=24}={}) 
   }
   sealHullEnd(face,rings[0],'gelcoat','transom',-1);
   sealHullEnd(face,rings[stations],'gelcoat','stem',1);
-  // The deck is a walkable slab; the forward extension closes to the stem.
-  box([-length*.47,-half*.90,deckBottom],[length*.39,half*.90,deckTop],'deck','passenger-deck');
+  const cabA=length*.20,cabB=length*.39,h=half*.72,roofZ=2.12,windowLow=.76,windowHigh=roofZ-.055,doorHalf=Math.min(.46,h*.6);
+  // The passenger slab ends at the house threshold; a separate grounded floor continues forward.
+  box([-length*.47,-half*.90,deckBottom],[cabA,half*.90,deckTop],'deck','passenger-deck');
   let port=[length*.39,-half*.9,deckTop],starboard=[length*.39,half*.9,deckTop];
   for(const ring of rings){
     if(ring[0][0]<=length*.39)continue;
     quad(port,starboard,ring[6],ring[0],'deck','bow-deck');
     port=ring[0];starboard=ring[6];
   }
-  const cabA=length*.20,cabB=length*.39,h=half*.72,roofZ=2.12,windowLow=.76,windowHigh=roofZ-.055,doorHalf=Math.min(.46,h*.6);
   // The fixed shell stops at the aft doorway; its floor continues across the threshold.
   for(const side of [-1,1]){
     const y=side*h;
-    quad([cabA,y,deckTop],[cabB,y,deckTop],[cabB,y,windowLow],[cabA,y,windowLow],'gelcoat','wheelhouse');
+    const wall=[[cabA,y,deckTop],[cabB,y,deckTop],[cabB,y,windowLow],[cabA,y,windowLow]];
+    quad(...(side<0?wall:wall.reverse()),'gelcoat','wheelhouse');
   }
   quad([cabB,-h,deckTop],[cabB,h,deckTop],[cabB,h,windowLow],[cabB,-h,windowLow],'gelcoat','wheelhouse');
   for(const [lo,hi] of [[-h,-doorHalf],[doorHalf,h]])
     quad([cabA,lo,deckTop],[cabA,hi,deckTop],[cabA,hi,windowLow],[cabA,lo,windowLow],'gelcoat','wheelhouse');
-  quad([cabA,-h,deckTop+.002],[cabB,-h,deckTop+.002],[cabB,h,deckTop+.002],[cabA,h,deckTop+.002],'deck','cabin-floor');
+  box([cabA,-h,deckBottom],[cabB,h,deckTop],'deck','cabin-floor');
   for(const side of [-1,1]){
     const y=side*h;
     for(let i=0;i<3;i++){
       const xa=cabA+(cabB-cabA)*i/3,xb=cabA+(cabB-cabA)*(i+1)/3;
-      quad([xa,y,windowLow],[xb,y,windowLow],[xb-.045,y,windowHigh],[xa-.045,y,windowHigh],'glass','windows');
+      const pane=[[xa,y,windowLow],[xb,y,windowLow],[xb-.045,y,windowHigh],[xa-.045,y,windowHigh]];
+      quad(...(side<0?pane:pane.reverse()),'glass','windows');
       tube([xa,y,windowLow],[xa-.045,y,windowHigh],.022,'metal','window-frame');
       tube([xa,y,windowLow],[xb,y,windowLow],.022,'metal','window-frame');
     }

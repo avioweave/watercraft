@@ -11,7 +11,7 @@ export function createSailboat({length=5.2,beam=1.7,draft=.3,stations=16}={}) {
   }
   for(let i=0;i<stations;i++) {
     const a=rings[i],b=rings[i+1];
-    for(let j=0;j<6;j++) quad(a[j],b[j],b[j+1],a[j+1],j===2||j===3?'bottom':'gelcoat','hull');
+    for(let j=0;j<6;j++) quad(a[j+1],b[j+1],b[j],a[j],j===2||j===3?'bottom':'gelcoat','hull');
     // Side decks leave a lower cockpit open aft; forward deck closes into bow sheer.
     if(i>=Math.ceil(stations*.62)) {
       quad(a[0],b[0],[b[0][0],0,.22],[a[0][0],0,.22],'deck','deck');

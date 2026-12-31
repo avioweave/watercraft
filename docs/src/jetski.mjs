@@ -20,7 +20,7 @@ export function createJetSki({length=3.2,beam=1.15,draft=.2,stations=16}={}) {
   const fore=Math.floor(stations*.61);
   for(let i=0;i<stations;i++) {
     const a=rings[i],b=rings[i+1],forward=i>=fore;
-    for(let j=0;j<4;j++) quad(a[j],b[j],b[j+1],a[j+1],j===1||j===2?'bottom':'gelcoat','hull');
+    for(let j=0;j<4;j++) quad(a[j+1],b[j+1],b[j],a[j],j===1||j===2?'bottom':'gelcoat','hull');
     if(forward) {
       const crown=p=>[p[0][0],0,p[0][2]+.065+Math.max(0,p[0][0]/length)*.08];
       for(const side of [-1,1]){

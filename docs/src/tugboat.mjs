@@ -16,7 +16,7 @@ export function createTugboat({length=8.8,beam=3.5,draft=.75,stations=20}={}) {
   }
   for(let i=0;i<stations;i++){
     const a=rings[i],b=rings[i+1];
-    for(let j=0;j<8;j++)quad(a[j],b[j],b[j+1],a[j+1],j>=2&&j<=5?'bottom':'workPaint','hull');
+    for(let j=0;j<8;j++)quad(a[j+1],b[j+1],b[j],a[j],j>=2&&j<=5?'bottom':'workPaint','hull');
     for(const j of [0,8]){
       const p=a[j],q=b[j];
       quad(p,q,[q[0],q[1]*.993,q[2]-.065],[p[0],p[1]*.993,p[2]-.065],'gelcoat','sheer-stripe');
@@ -25,7 +25,7 @@ export function createTugboat({length=8.8,beam=3.5,draft=.75,stations=20}={}) {
   sealHullEnd(face,rings[0],'workPaint','transom',-1);
   sealHullEnd(face,rings[stations],'workPaint','stem',1);
   const cabA=length*.04,cabB=length*.32,h=half*.59,glassLow=1.09,roofZ=2.26,doorHalf=Math.min(.46,h*.56);
-  box([-length*.48,-half*.88,deckBottom],[cabB,half*.88,deckTop],'deck','aft-deck');
+  box([-length*.48,-half*.88,deckBottom],[cabA,half*.88,deckTop],'deck','aft-deck');
   let port=[cabB,-half*.88,deckTop],starboard=[cabB,half*.88,deckTop];
   for(const ring of rings){
     if(ring[0][0]<=cabB)continue;
@@ -35,17 +35,19 @@ export function createTugboat({length=8.8,beam=3.5,draft=.75,stations=20}={}) {
   // Fixed side/front wall, with an unskinned aft center opening to the real deck.
   for(const side of [-1,1]){
     const y=side*h;
-    quad([cabA,y,deckTop],[cabB,y,deckTop],[cabB,y,glassLow],[cabA,y,glassLow],'gelcoat','wheelhouse');
+    const wall=[[cabA,y,deckTop],[cabB,y,deckTop],[cabB,y,glassLow],[cabA,y,glassLow]];
+    quad(...(side<0?wall:wall.reverse()),'gelcoat','wheelhouse');
   }
   quad([cabB,-h,deckTop],[cabB,h,deckTop],[cabB,h,glassLow],[cabB,-h,glassLow],'gelcoat','wheelhouse');
   for(const [lo,hi] of [[-h,-doorHalf],[doorHalf,h]])
     quad([cabA,lo,deckTop],[cabA,hi,deckTop],[cabA,hi,glassLow],[cabA,lo,glassLow],'gelcoat','wheelhouse');
-  quad([cabA,-h,deckTop+.002],[cabB,-h,deckTop+.002],[cabB,h,deckTop+.002],[cabA,h,deckTop+.002],'deck','cabin-floor');
+  box([cabA,-h,deckBottom],[cabB,h,deckTop],'deck','cabin-floor');
   for(const side of [-1,1]){
     const y=side*h;
     for(let i=0;i<3;i++){
       const xa=cabA+(cabB-cabA)*i/3,xb=cabA+(cabB-cabA)*(i+1)/3;
-      quad([xa,y,glassLow],[xb,y,glassLow],[xb-.075,y,roofZ-.025],[xa-.075,y,roofZ-.025],'glass','cabin-glass');
+      const pane=[[xa,y,glassLow],[xb,y,glassLow],[xb-.075,y,roofZ-.025],[xa-.075,y,roofZ-.025]];
+      quad(...(side<0?pane:pane.reverse()),'glass','cabin-glass');
       tube([xa,y,glassLow],[xa-.075,y,roofZ-.025],.027,'metal','window-frame');
       tube([xa,y,glassLow],[xb,y,glassLow],.022,'metal','window-frame');
     }

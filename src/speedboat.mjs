@@ -15,7 +15,7 @@ export function createSpeedboat({length=6.2,beam=2.1,draft=.28,stations=20}={}) 
   }
   for(let i=0;i<stations;i++) {
     const a=rings[i],b=rings[i+1];
-    for(let j=0;j<6;j++)quad(a[j],b[j],b[j+1],a[j+1],j===2||j===3?'bottom':'gelcoat','hull');
+    for(let j=0;j<6;j++)quad(a[j+1],b[j+1],b[j],a[j],j===2||j===3?'bottom':'gelcoat','hull');
     for(const j of [0,6]){
       const at=a[j],bt=b[j],side=j===0?-1:1;
       quad(at,bt,[bt[0],bt[1]*.985,bt[2]-.07],[at[0],at[1]*.985,at[2]-.07],'accent','hull-stripe');
@@ -30,7 +30,7 @@ export function createSpeedboat({length=6.2,beam=2.1,draft=.28,stations=20}={}) 
     quad(port,starboard,ring[6],ring[0],'gelcoat','bow-deck');
     port=ring[0];starboard=ring[6];
   }
-  quad([-length*.46,-half*.77,sole],[length*.13,-half*.77,sole],[length*.13,half*.77,sole],[-length*.46,half*.77,sole],'deck','cockpit-sole');
+  quad([-length*.42,-half*.77,sole],[length*.13,-half*.77,sole],[length*.13,half*.77,sole],[-length*.42,half*.77,sole],'deck','cockpit-sole');
   // Cockpit transom is a vertical skin rising to the narrow aft swim platform.
   for(let j=0;j<6;j++)quad(rings[0][j],rings[0][j+1],[rings[0][j+1][0]-.01,rings[0][j+1][1],sole],[rings[0][j][0]-.01,rings[0][j][1],sole],'gelcoat','transom');
   box([-length*.49,-half*.61,sole],[-length*.42,half*.61,.18],'deck','swim-step');
