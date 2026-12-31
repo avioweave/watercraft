@@ -27,7 +27,7 @@ controls.enableDamping=true;controls.dampingFactor=.07;controls.autoRotate=true;
 controls.target.set(0,.5,0);controls.update();
 let current;
 const query=new URLSearchParams(location.search);
-let view=['quarter','side','detail'].includes(query.get('view'))?query.get('view'):'quarter';
+let view=['quarter','side','detail','entry'].includes(query.get('view'))?query.get('view'):'quarter';
 let craft='motorboat';
 const presets={
   canoe:{factory:o=>createSmallCraftScene('canoe',o),length:4.8,beam:.9,draft:.3,stations:12,title:'A canoe, shaped in code.',description:'Open fitted liner, two thwarts and a dry floor.',note:'Visual hull, not paddling or buoyancy simulation.'},
@@ -49,10 +49,10 @@ function setView(next){
   const center=bounds.getCenter(new THREE.Vector3());
   const size=bounds.getSize(new THREE.Vector3());
   const distance=Math.max(4.5,Math.max(size.x,size.y,size.z)*1.85);
-  const direction=(view==='side'?new THREE.Vector3(.04,.28,1):craft==='tugboat'&&view==='detail'?new THREE.Vector3(.58,.45,-.67):new THREE.Vector3(.58,.45,.67)).normalize();
-  const target=view==='detail'?(craft==='motorboat'?new THREE.Vector3(.45,.65,0):craft==='tugboat'?new THREE.Vector3(-size.x*.25,.8,0):center):center;
+  const direction=(view==='entry'?craft==='pontoon'?new THREE.Vector3(0,.12,-1):new THREE.Vector3(-1,.12,0):view==='side'?new THREE.Vector3(.04,.28,1):craft==='tugboat'&&view==='detail'?new THREE.Vector3(.58,.45,-.67):new THREE.Vector3(.58,.45,.67)).normalize();
+  const target=view==='entry'?new THREE.Vector3(craft==='tourboat'?Number($('#length').value)*.21:craft==='tugboat'?Number($('#length').value)*.05:0,craft==='pontoon'?.35:1.1,0):view==='detail'?(craft==='motorboat'?new THREE.Vector3(.45,.65,0):craft==='tugboat'?new THREE.Vector3(-size.x*.25,.8,0):center):center;
   controls.target.copy(target);
-  const reviewDistance=view==='detail'?Math.max(3.3,distance*(craft==='tugboat'?.35:.46)):distance;
+  const reviewDistance=view==='entry'?2.4:view==='detail'?Math.max(3.3,distance*(craft==='tugboat'?.35:.46)):distance;
   camera.position.copy(target).addScaledVector(direction,reviewDistance);
   controls.autoRotate=view==='quarter';
   $('#spin-state').textContent=controls.autoRotate?'ON':'OFF';

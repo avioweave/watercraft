@@ -30,9 +30,16 @@ export function createTourBoat({length=11.4,beam=3.2,draft=.55,stations=24}={}) 
     quad(port,starboard,ring[6],ring[0],'deck','bow-deck');
     port=ring[0];starboard=ring[6];
   }
-  const cabA=length*.20,cabB=length*.39,h=half*.72,roofZ=1.82,windowLow=.76,windowHigh=roofZ-.055;
-  // Forward wheelhouse: painted lower shell, separate panes, mullions and overhanging roof.
-  box([cabA,-h,deckTop],[cabB,h,windowLow],'gelcoat','wheelhouse');
+  const cabA=length*.20,cabB=length*.39,h=half*.72,roofZ=2.12,windowLow=.76,windowHigh=roofZ-.055,doorHalf=Math.min(.46,h*.6);
+  // The fixed shell stops at the aft doorway; its floor continues across the threshold.
+  for(const side of [-1,1]){
+    const y=side*h;
+    quad([cabA,y,deckTop],[cabB,y,deckTop],[cabB,y,windowLow],[cabA,y,windowLow],'gelcoat','wheelhouse');
+  }
+  quad([cabB,-h,deckTop],[cabB,h,deckTop],[cabB,h,windowLow],[cabB,-h,windowLow],'gelcoat','wheelhouse');
+  for(const [lo,hi] of [[-h,-doorHalf],[doorHalf,h]])
+    quad([cabA,lo,deckTop],[cabA,hi,deckTop],[cabA,hi,windowLow],[cabA,lo,windowLow],'gelcoat','wheelhouse');
+  quad([cabA,-h,deckTop+.002],[cabB,-h,deckTop+.002],[cabB,h,deckTop+.002],[cabA,h,deckTop+.002],'deck','cabin-floor');
   for(const side of [-1,1]){
     const y=side*h;
     for(let i=0;i<3;i++){
@@ -44,7 +51,7 @@ export function createTourBoat({length=11.4,beam=3.2,draft=.55,stations=24}={}) 
     tube([cabB,y,windowLow],[cabB-.045,y,windowHigh],.022,'metal','window-frame');
     tube([cabA-.045,y,windowHigh],[cabB-.045,y,windowHigh],.022,'metal','window-frame');
   }
-  for(const [x,topX] of [[cabB,cabB-.045],[cabA,cabA-.045]]){
+  for(const [x,topX] of [[cabB,cabB-.045]]){
     for(const side of [-1,1]){
       const y0=side<0?-h:0,y1=side<0?0:h;
       quad([x,y0,windowLow],[x,y1,windowLow],[topX,y1,windowHigh],[topX,y0,windowHigh],'glass','windows');
@@ -53,6 +60,13 @@ export function createTourBoat({length=11.4,beam=3.2,draft=.55,stations=24}={}) 
     tube([x,-h,windowLow],[x,h,windowLow],.022,'metal','window-frame');
     tube([topX,-h,windowHigh],[topX,h,windowHigh],.022,'metal','window-frame');
   }
+  for(const [lo,hi] of [[-h,-doorHalf],[doorHalf,h]]){
+    quad([cabA,lo,windowLow],[cabA,hi,windowLow],[cabA-.045,hi,windowHigh],[cabA-.045,lo,windowHigh],'glass','windows');
+    tube([cabA,lo,deckTop],[cabA-.045,lo,windowHigh],.022,'metal','door-jamb');
+    tube([cabA,hi,deckTop],[cabA-.045,hi,windowHigh],.022,'metal','door-jamb');
+    tube([cabA,lo,windowLow],[cabA,hi,windowLow],.022,'metal','window-frame');
+  }
+  tube([cabA-.045,-h,windowHigh],[cabA-.045,h,windowHigh],.022,'metal','window-frame');
   box([cabA-.09,-h-.08,roofZ-.06],[cabB+.04,h+.08,roofZ+.06],'gelcoat','roof');
   for(const side of [-1,1])tube([cabA-.09,side*(h+.08),roofZ-.047],[cabB+.04,side*(h+.08),roofZ-.047],.012,'metal','roof-seam');
   // Pilothouse instruments face forward; the captain's chair is planted behind them.

@@ -61,16 +61,22 @@ export function createPontoon({length=5.5,beam=2.4,draft=.33,stations=16}={}) {
     tube(at(i*Math.PI/8),at((i+1)*Math.PI/8),.011,'metal','helm-wheel');
     if(i%4===0)tube(center,at(i*Math.PI/8),.01,'metal','helm-wheel');
   }
-  // Low deck rails have stanchions planted in the actual outer deck edges.
+  // Starboard boarding gap is a missing rail section, not paint over a continuous tube.
   for(const side of [-1,1]) {
-    const y=side*half*.92;let last;
-    for(const x of [-length*.43,-length*.22,0,length*.22,length*.43]){
-      const root=[x,y,deckTop],top=[x,y,deckTop+.38];
-      tube(root,top,.017,'metal','side-rail');
-      if(last)tube(last,top,.017,'metal','side-rail');
-      last=top;
+    const y=side*half*.92;
+    const runs=side<0?[[-length*.43,-length*.22,0,length*.22,length*.43]]:[[-length*.43,-length*.22,-length*.115],[length*.115,length*.22,length*.43]];
+    for(const xs of runs){let last;
+      for(const x of xs){
+        const root=[x,y,deckTop],top=[x,y,deckTop+.38];
+        tube(root,top,.017,'metal','side-rail');
+        if(last)tube(last,top,.017,'metal','side-rail');
+        last=top;
+      }
     }
   }
+  const edge=half*.92,outer=half*1.55;
+  quad([-length*.105,edge,deckTop],[length*.105,edge,deckTop],[length*.105,outer,.055],[-length*.105,outer,.055],'deck','boarding-step');
+  quad([-length*.105,edge,deckBottom],[length*.105,edge,deckBottom],[length*.105,outer,.035],[-length*.105,outer,.035],'metal','boarding-step');
   const bowLeft=[length*.43,-half*.92,deckTop+.38],bowRight=[length*.43,half*.92,deckTop+.38];
   tube(bowLeft,bowRight,.017,'metal','bow-rail');
   for(const side of [-1,1])tube([length*.43,side*half*.92,deckTop], [length*.43,side*half*.92,deckTop+.38],.017,'metal','bow-rail');

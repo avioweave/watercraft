@@ -22,7 +22,7 @@ export function createTugboat({length=8.8,beam=3.5,draft=.75,stations=20}={}) {
     }
   }
   for(const [ring,x] of [[rings[0],-length*.5-.012],[rings[stations],length*.5+.012]])for(let j=0;j<8;j++)face([ring[j],ring[j+1],[x,0,-draft*.38]],'workPaint',x<0?'transom':'stem');
-  const cabA=length*.04,cabB=length*.32,h=half*.59,glassLow=1.09,roofZ=1.97;
+  const cabA=length*.04,cabB=length*.32,h=half*.59,glassLow=1.09,roofZ=2.26,doorHalf=Math.min(.46,h*.56);
   box([-length*.48,-half*.88,deckBottom],[cabB,half*.88,deckTop],'deck','aft-deck');
   let port=[cabB,-half*.88,deckTop],starboard=[cabB,half*.88,deckTop];
   for(const ring of rings){
@@ -30,8 +30,15 @@ export function createTugboat({length=8.8,beam=3.5,draft=.75,stations=20}={}) {
     quad(port,starboard,ring[8],ring[0],'deck','foredeck');
     port=ring[0];starboard=ring[8];
   }
-  // Wheelhouse lower shell, individually framed tinted panes and overhanging roof.
-  box([cabA,-h,deckTop],[cabB,h,glassLow],'gelcoat','wheelhouse');
+  // Fixed side/front wall, with an unskinned aft center opening to the real deck.
+  for(const side of [-1,1]){
+    const y=side*h;
+    quad([cabA,y,deckTop],[cabB,y,deckTop],[cabB,y,glassLow],[cabA,y,glassLow],'gelcoat','wheelhouse');
+  }
+  quad([cabB,-h,deckTop],[cabB,h,deckTop],[cabB,h,glassLow],[cabB,-h,glassLow],'gelcoat','wheelhouse');
+  for(const [lo,hi] of [[-h,-doorHalf],[doorHalf,h]])
+    quad([cabA,lo,deckTop],[cabA,hi,deckTop],[cabA,hi,glassLow],[cabA,lo,glassLow],'gelcoat','wheelhouse');
+  quad([cabA,-h,deckTop+.002],[cabB,-h,deckTop+.002],[cabB,h,deckTop+.002],[cabA,h,deckTop+.002],'deck','cabin-floor');
   for(const side of [-1,1]){
     const y=side*h;
     for(let i=0;i<3;i++){
@@ -43,7 +50,7 @@ export function createTugboat({length=8.8,beam=3.5,draft=.75,stations=20}={}) {
     tube([cabB,y,glassLow],[cabB-.075,y,roofZ-.025],.027,'metal','window-frame');
     tube([cabA-.075,y,roofZ-.025],[cabB-.075,y,roofZ-.025],.022,'metal','window-frame');
   }
-  for(const [x,topX] of [[cabB,cabB-.075],[cabA,cabA-.075]]){
+  for(const [x,topX] of [[cabB,cabB-.075]]){
     for(const side of [-1,1]){
       const y0=side<0?-h:0,y1=side<0?0:h;
       quad([x,y0,glassLow],[x,y1,glassLow],[topX,y1,roofZ-.025],[topX,y0,roofZ-.025],'glass','cabin-glass');
@@ -52,11 +59,16 @@ export function createTugboat({length=8.8,beam=3.5,draft=.75,stations=20}={}) {
     tube([x,-h,glassLow],[x,h,glassLow],.022,'metal','window-frame');
     tube([topX,-h,roofZ-.025],[topX,h,roofZ-.025],.022,'metal','window-frame');
   }
+  for(const [lo,hi] of [[-h,-doorHalf],[doorHalf,h]]){
+    quad([cabA,lo,glassLow],[cabA,hi,glassLow],[cabA-.075,hi,roofZ-.025],[cabA-.075,lo,roofZ-.025],'glass','cabin-glass');
+    tube([cabA,lo,deckTop],[cabA-.075,lo,roofZ-.025],.025,'metal','door-jamb');
+    tube([cabA,hi,deckTop],[cabA-.075,hi,roofZ-.025],.025,'metal','door-jamb');
+    tube([cabA,lo,glassLow],[cabA,hi,glassLow],.022,'metal','window-frame');
+  }
+  tube([cabA-.075,-h,roofZ-.025],[cabA-.075,h,roofZ-.025],.022,'metal','window-frame');
   box([cabA-.13,-h-.13,roofZ-.04],[cabB+.06,h+.13,roofZ+.11],'gelcoat','roof');
   for(const side of [-1,1])tube([cabA-.13,side*(h+.13),roofZ-.025],[cabB+.06,side*(h+.13),roofZ-.025],.015,'metal','roof-seam');
-  // A rear access panel and a real helm/chair visible through the panes.
-  quad([cabA-.014,-.27,deckTop],[cabA-.014,.27,deckTop],[cabA-.014,.27,1.57],[cabA-.014,-.27,1.57],'shadow','access-door');
-  tube([cabA-.027,.20,.94],[cabA-.027,.20,1.01],.015,'metal','access-door');
+  // Helm and chair remain to starboard of the clear aft access route.
   box([cabB-.52,half*.15,deckTop],[cabB-.12,half*.51,1.21],'gelcoat','helm');
   box([cabB-.48,half*.19,1.20],[cabB-.12,half*.48,1.28],'shadow','helm');
   const wheel=[cabB-.63,half*.35,1.39],r=.16;
