@@ -21,4 +21,8 @@ test('published docs demo uses a self-contained mirror of the real hull module',
   assert.match(read('docs/demo.mjs'), /createJonboatHull/);
   assert.equal(read('docs/src/jonboat.mjs'), read('src/jonboat.mjs'));
   assert.equal(read('docs/src/canoe.mjs'), read('src/canoe.mjs'));
+  assert.match(html, /data-craft="motorboat"/);
+  assert.match(html, /id="craft-search"/);
+  assert.match(read('docs/demo.mjs'), /faceMaterials\[face\.i\]/);
+  for (const module of ['motorboat','scene']) assert.equal(read(`docs/src/${module}.mjs`), read(`src/${module}.mjs`));
 });

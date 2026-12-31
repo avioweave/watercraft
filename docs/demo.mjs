@@ -2,6 +2,7 @@ import { createCanoeHull } from './src/canoe.mjs';
 import { createKayakHull } from './src/kayak.mjs';
 import { createRowboatHull } from './src/rowboat.mjs';
 import { createJonboatHull } from './src/jonboat.mjs';
+import { createMotorboat } from './src/motorboat.mjs';
 
 const canvas = document.querySelector('#scene');
 const ctx = canvas.getContext('2d');
@@ -20,6 +21,8 @@ const presets = {
     title: 'A rowboat, broad and open.', description: 'A pointed bow, broad transom and two seats give this open hull room for a pair of rowers.', note: 'A visual hull and seats—not an oar or water simulation.' },
   jonboat: { length: 4, beam: 1.5, draft: 0.25, stations: 10, factory: createJonboatHull,
     title: 'A jonboat, flat and practical.', description: 'A shallow flat-bottomed hull with squared ends and an open interior, generated from six-point sections.', note: 'This flat-bottomed mesh is visual geometry, not a loading or flotation model.' },
+  motorboat: { length: 6, beam: 2.2, draft: 0.35, stations: 16, factory: createMotorboat,
+    title: 'A motorboat with a pilothouse.', description: 'Sculpted chine hull, recessed deck, upholstered seats, helm, framed glazing, cabin roof, bow rails and an outboard.', note: 'Materials and fittings are actual rendered geometry. Propulsion and flotation remain visual only.' },
 };
 let lastFrame = 0;
 
@@ -36,7 +39,7 @@ function rebuild() {
 function selectCraft(next) {
   craft = next;
   const config = presets[craft];
-  sliders.forEach((input, i) => { input.value = config[['length', 'beam', 'draft'][i]]; });
+  sliders.forEach((input, i) => { input.max = i === 1 ? (craft === 'motorboat' ? '3.0' : '1.8') : '6.5'; input.value = config[['length', 'beam', 'draft'][i]]; });
   document.querySelector('#craft-title').textContent = config.title;
   document.querySelector('#craft-description').textContent = config.description;
   document.querySelector('#craft-note').textContent = config.note;
@@ -82,8 +85,8 @@ function draw(time) {
     ctx.ellipse(cx, cy + i * 5, scale * (2.6 + i * 0.24), scale * (0.52 + i * 0.13), 0, 0, Math.PI * 2);
     ctx.stroke();
   }
-  const faces = hull.triangles.map((indices) => ({
-    indices,
+  const faces = hull.triangles.map((indices, i) => ({
+    indices, i,
     depth: indices.reduce((sum, index) => sum + camera[index][2], 0) / 3,
     z: indices.reduce((sum, index) => sum + hull.vertices[index][2], 0) / 3,
   })).sort((a, b) => a.depth - b.depth);
@@ -97,11 +100,20 @@ function draw(time) {
     ctx.moveTo(camera[first][0], camera[first][1]);
     for (const index of rest) ctx.lineTo(camera[index][0], camera[index][1]);
     ctx.closePath();
-    ctx.fillStyle = face.z < -0.13 ? '#185365' : face.depth > 0 ? '#3c94a2' : '#287889';
+    if (hull.materials) {
+      const material = hull.materials[hull.faceMaterials[face.i]];
+      const [a,b,c] = face.indices.map(index => hull.vertices[index]);
+      const u=b.map((n,i)=>n-a[i]), v=c.map((n,i)=>n-a[i]);
+      const normal=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+      const norm=Math.hypot(...normal)||1;
+      const light=Math.max(.48,Math.min(1.12,.72+.25*(normal[0]*-.3+normal[1]*-.5+normal[2]*.8)/norm));
+      const rgb=material.color.match(/\w\w/g).map(hex=>parseInt(hex,16));
+      ctx.fillStyle=`rgba(${rgb.map(n=>Math.round(Math.min(255,n*light))).join(',')},${material.opacity??1})`;
+    } else ctx.fillStyle = face.z < -0.13 ? '#185365' : face.depth > 0 ? '#3c94a2' : '#287889';
     ctx.fill();
     ctx.shadowColor = 'transparent';
-    ctx.strokeStyle = '#0c435377';
-    ctx.lineWidth = 0.7;
+    ctx.strokeStyle = hull.materials ? '#15333a20' : '#0c435377';
+    ctx.lineWidth = hull.materials ? 0.35 : 0.7;
     ctx.stroke();
   }
   ctx.restore();
@@ -116,7 +128,7 @@ function draw(time) {
     ctx.lineWidth = 5;
     ctx.stroke();
   }
-  for (const [side, indices] of Object.entries(hull.gunwales)) {
+  if (!hull.materials) for (const [side, indices] of Object.entries(hull.gunwales)) {
     ctx.beginPath();
     indices.forEach((index, i) => i ? ctx.lineTo(camera[index][0], camera[index][1]) : ctx.moveTo(camera[index][0], camera[index][1]));
     ctx.strokeStyle = side === 'port' ? '#b9e3d5' : '#82c9bd';
@@ -148,6 +160,11 @@ function draw(time) {
 }
 
 for (const input of sliders) input.addEventListener('input', rebuild);
+const search = document.querySelector('#craft-search');
+search.addEventListener('input', () => {
+  const term = search.value.trim().toLowerCase();
+  for (const button of document.querySelectorAll('[data-craft]')) button.hidden = !button.textContent.toLowerCase().includes(term);
+});
 for (const button of document.querySelectorAll('[data-craft]')) {
   button.addEventListener('click', () => selectCraft(button.dataset.craft));
 }

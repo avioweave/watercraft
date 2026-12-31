@@ -45,7 +45,31 @@ Equipment and behavior from the vision below remain future work.
 
 All return `vertices`, `triangles`, and port/starboard `gunwales`; the kayak also returns `cockpit` edge indices, and the rowboat returns `seats` index pairs. The demo lets you switch types and adjust hull dimensions. This remains visual geometry, not water physics. Equipment and behavior remain future work.
 
-## Vision
+## Working scenes and requested craft
+
+The new `createMotorboat` scene returns the existing `vertices`, `triangles`, and `gunwales` plus `faceMaterials`, named `materials` (color, roughness, finish, optional opacity), and `components` mapping semantic fittings to face indices. Coordinates are metres; +X is bow, +Y starboard, +Z up. The browser painter consumes material colors/opacity and lights the faces; it does not provide physically based reflections. The pilothouse motorboat has a station-lofted chine, inset deck, attached seats and helm, glazing connected to a cabin and roof, rails and a stylized outboard.
+
+Lewis's deduplicated request (implemented types checked; others remain planned):
+- [x] Canoe, kayak, rowboat, jonboat (earlier hull studies)
+- [x] Motorboat / motor boat (pilothouse scene)
+- [ ] Jet ski / personal watercraft
+- [ ] Sailboat
+- [ ] Speedboat
+- [ ] Tour boat
+- [ ] Surfboard
+- [ ] Paddleboat
+- [ ] Raft
+- [ ] Pontoon boat
+- [ ] Tugboat
+- [ ] Ship
+- [ ] Freight ship ("freit ship")
+- [ ] Yacht
+- [ ] Steamboat
+- [ ] Houseboat
+- [ ] Research submarine and tour submarine
+- [ ] Tall ship
+- [ ] Water-skiing: tow activity, skis and tow gear, **not** a separate boat hull
+
 
 Lewis's own wishlist (Dec 2026): *"We are also going to need a repo for watercraft, automobiles, parks
 & rec..."* — this repo is the watercraft piece, split out as its own repo because small boats are a
