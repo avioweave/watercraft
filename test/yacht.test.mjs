@@ -46,10 +46,12 @@ test('boarding-to-helm-to-lower-room route has cut walls and a human-sized stair
 });
 
 test('furniture is deferred outside near/occupied views; structure survives every LOD',()=>{
-  const hidden=generateDetailedWatercraft({type:'yacht'}),near=generateDetailedWatercraft({type:'yacht',interior:'auto',cameraDistance:5});
-  const farCamera=generateDetailedWatercraft({type:'yacht',interior:'auto',cameraDistance:25});
-  for(const g of [hidden,farCamera])assert.equal(part(g,'berth').length+part(g,'galley').length,0);
+  const hidden=generateDetailedWatercraft({type:'yacht'}),near=generateDetailedWatercraft({type:'yacht',interior:'auto',cameraPosition:[4.2,.45,0]});
+  const deckCamera=generateDetailedWatercraft({type:'yacht',interior:'auto',cameraPosition:[4.2,2.1,0]});
+  assert.equal(part(hidden,'berth').length+part(hidden,'galley').length,0);
+  assert.equal(deckCamera.getObjectByName('below-deck-interior').visible,false);
   assert.ok(part(near,'berth').length>0&&part(near,'galley').length>0);
+  assert.equal(near.getObjectByName('below-deck-interior').visible,true);
   assert.ok(meshes(near).some(m=>m.parent.name==='below-deck-interior'));
   const lod=generateWatercraftLOD({type:'yacht',interior:'auto',inside:true});
   assert.ok(part(lod.levels[0].object,'berth').length>0);
@@ -75,12 +77,12 @@ test('docs build mirrors yacht builder and demo exposes near/inside review witho
   assert.deepEqual(readFileSync(new URL('../docs/src/yacht.mjs',import.meta.url)),src);
   const demo=readFileSync(new URL('../docs/demo.mjs',import.meta.url),'utf8');
   assert.match(demo,/yacht:\{\.\.\.SCENE_CATALOG\.yacht/);
-  assert.match(demo,/query\.get\('interior'\)/);
+  assert.match(demo,/query\.get\('inside'\)/);
   assert.match(demo,/view==='cabin'/);
   assert.match(demo,/yacht\?\['12','3\.5','\.75'\]/,'minimum slider bounds support a full-size yacht');
   assert.match(demo,/yacht\?\['20','5\.5','1\.8'\]/,'maximum slider bounds do not clamp the default');
   assert.match(demo,/room\.name='below-deck-interior'/);
-  assert.match(demo,/interiorGroup\.visible=/);
+  assert.match(demo,/updateYachtInteriorVisibility\(current,current\.worldToLocal/);
   const html=readFileSync(new URL('../docs/index.html',import.meta.url),'utf8');
   assert.match(html,/data-craft="yacht"/);
   assert.match(html,/data-view="cabin"/);

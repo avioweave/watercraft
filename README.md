@@ -57,11 +57,13 @@ All return `vertices`, `triangles`, and port/starboard `gunwales`; the kayak als
 ## Unified Three.js scene and LOD API
 
 ```js
-import { generateWatercraft, generateDetailedWatercraft, generateWatercraftLOD, MARINE_PALETTES } from './src/index.js';
+import { generateWatercraft, generateDetailedWatercraft, generateWatercraftLOD, updateYachtInteriorVisibility, MARINE_PALETTES } from './src/index.js';
 const boat = generateDetailedWatercraft({ type: 'tourboat', palette: 'harbor' });
 const lod = generateWatercraftLOD({ type: 'jetski', palette: 'sunset' });
 scene.add(lod); // THREE.LOD: near 0 m, mid 15 m, far 45 m
-const cabin = generateDetailedWatercraft({ type: 'yacht', interior: 'auto', cameraDistance: 5 });
+const cabin = generateDetailedWatercraft({ type: 'yacht', interior: 'auto', cameraPosition: [4.2, .45, 0] });
+// Update when the camera moves: position is yacht-local Three coordinates (X bow, Y up, Z starboard).
+updateYachtInteriorVisibility(cabin, [4.2, 2.1, 0]); // deck: furniture culled; stairs and hull remain
 const yachtLOD = generateWatercraftLOD({ type: 'yacht', inside: true });
 ```
 
@@ -83,7 +85,7 @@ The tour boat's `createTourBoat` scene is a larger broad displacement launch rat
 
 The tugboat's `createTugboat` scene is a compact heavy-displacement workboat, not a passenger variant. Its deep red hull carries a high glazed wheelhouse and aft working deck with radial winch drum, planted bitts, stowed hawser, fairlead, rubber belting and tire fenders. An exhaust stack, side rails, helm chair, searchlight and navigation lenses are separate named fittings. Original deterministic color/normal/roughness samples cover painted hull, rubber, rope, gelcoat, teak-tone deck and upholstery; the adapter consumes the maps. `SCENE_CATALOG.tugboat` supplies the browser demo and `src/index.js` exports the factory. Towing force, exhaust and navigation behavior are not simulated.
 
-`createYacht` makes a 14.4 m visual motor yacht, adjustable from 12 m: a lofted and closed hull, aft boarding platform, pilothouse with two full-height door openings, an open foredeck companionway, seven stepped treads and a lower sole. The full-size galley and tapered berth are only included by `generateDetailedWatercraft({type:'yacht',interior:'near'})`, `interior:'auto'` with `cameraDistance <= 8`, or `inside:true`; mid/far LOD never includes furniture. These meshes are grouped under `below-deck-interior` for visibility control. The demo offers `?craft=yacht&view=cabin` and an optional `?interior=near&view=detail`; other external views do not create the room furniture. Boarding, stairs, lights, fire gear and transom marks are illustrative geometry, not collision, mobility, stability or equipment-compliance systems.
+`createYacht` makes a 14.4 m visual motor yacht, adjustable from 12 m: a lofted and closed hull, aft boarding platform, pilothouse with two full-height door openings, an open foredeck companionway, seven stepped treads and a lower sole. `interior:'hidden'` omits the optional berth and galley; `interior:'auto'` builds their separate `below-deck-interior` group at near LOD and culls it until `cameraPosition` is inside the yacht-local lower-room/stair envelope. `updateYachtInteriorVisibility(group, cameraPosition, {inside:false})` updates a built group as the camera moves; `inside:true` explicitly overrides the envelope. Pass a Three.js local vector/array, not a world position or radial distance. Mid/far LOD omits room furnishing entirely. The demo offers `?craft=yacht&view=cabin` and recalculates visibility every frame while orbiting or moving the camera, with `?inside=1` for an explicit review override. Boarding, stairs, lights, fire gear and transom marks are illustrative geometry, not collision, mobility, stability or equipment-compliance systems.
 
 Lewis's deduplicated request (implemented types checked; others remain planned):
 - [x] Canoe, kayak, rowboat, jonboat (earlier hull studies)

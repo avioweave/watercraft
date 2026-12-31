@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createSmallCraftScene } from './src/small-craft-scene.mjs';
 import { SCENE_CATALOG } from './src/scene-catalog.mjs';
 import { toThreeWatercraft, MARINE_PALETTES } from './src/three.mjs';
+import { updateYachtInteriorVisibility } from './src/mesh.js';
 
 const $ = selector => document.querySelector(selector);
 const query=new URLSearchParams(location.search);
@@ -47,6 +48,9 @@ const presets={
   yacht:{...SCENE_CATALOG.yacht,title:'A motor yacht with a lower cabin.',description:'A fourteen-metre hull with aft boarding, pilothouse, open companionway and seven steps down to an optionally furnished berth and galley.',note:'Illustrative lights and safety fittings; no certification, collision, buoyancy or driveable physics.'},
 };
 const sliders=['length','beam','draft'].map(id=>$('#'+id));
+function updateRoom(){
+  if(craft==='yacht'&&current)updateYachtInteriorVisibility(current,current.worldToLocal(camera.position.clone()),{inside:query.get('inside')==='1'});
+}
 function setView(next){
   view=next;
   const bounds=new THREE.Box3().setFromObject(current);
@@ -58,26 +62,25 @@ function setView(next){
   controls.target.copy(target);
   const reviewDistance=view==='cabin'&&craft==='yacht'?1.55:view==='entry'?2.4:view==='deck'?craft==='yacht'?4.2:3.8:view==='aft'?Math.max(4.5,distance*.55):view==='detail'?Math.max(3.3,distance*(craft==='tugboat'?.35:.46)):distance;
   camera.position.copy(target).addScaledVector(direction,reviewDistance);
-  if(current.userData.interiorGroup)current.userData.interiorGroup.visible=craft==='yacht'&&(view==='cabin'||query.get('interior')==='near'&&view==='detail');
   controls.autoRotate=view==='quarter';
   $('#spin-state').textContent=controls.autoRotate?'ON':'OFF';
   $('#spin').innerHTML=controls.autoRotate?'Pause rotation <span>Ⅱ</span>':'Resume rotation <span>↻</span>';
   for(const button of document.querySelectorAll('[data-view]')){const active=button.dataset.view===view;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));}
   controls.update();
+  updateRoom();
 }
 function rebuild(){
   const [length,beam,draft]=sliders.map(input=>Number(input.value));
   water.position.y=['canoe','kayak','rowboat','jonboat'].includes(craft)?-Math.max(draft+.1,.55):-.02;
-  const interior=craft==='yacht'&&(view==='cabin'||query.get('interior')==='near'&&view==='detail')?'near':'hidden';
   const id=query.get('id');
-  const raw=presets[craft].factory({length,beam,draft,stations:presets[craft].stations,outboards:motors,...craft==='yacht'?{interior,identifier:/^[A-Z0-9-]{2,12}$/.test(id??'')?id:'AV-120'}:{}});
+  const raw=presets[craft].factory({length,beam,draft,stations:presets[craft].stations,outboards:motors,...craft==='yacht'?{interior:'near',identifier:/^[A-Z0-9-]{2,12}$/.test(id??'')?id:'AV-120'}:{}});
   const model=raw;
   if(current){scene.remove(current);const oldMaterials=new Set();current.traverse(obj=>{obj.geometry?.dispose();if(obj.material)oldMaterials.add(obj.material);});for(const m of oldMaterials){for(const key of ['map','normalMap','roughnessMap'])m?.[key]?.dispose();m?.dispose();}}
   current=toThreeWatercraft(model,{palette});
-  if(craft==='yacht'&&interior==='near'){
+  if(craft==='yacht'){
     const room=new THREE.Group();room.name='below-deck-interior';
     for(const m of [...current.children])if(raw.interiorComponents.includes(m.userData.component))room.add(m);
-    current.add(room);current.userData.interiorGroup=room;
+    current.add(room);room.visible=false;current.userData.spec={type:'yacht',length};
   }
   if(lighting==='night')for(const m of current.children)if(['portLens','starboardLens','whiteLens'].includes(m.material.name))m.material.emissiveIntensity=2;
   scene.add(current);
@@ -113,5 +116,5 @@ canvas.addEventListener('pointerdown',()=>{controls.autoRotate=false;$('#spin-st
 function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
 new ResizeObserver(resize).observe(canvas);
 selectCraft(Object.hasOwn(presets,query.get('craft'))?query.get('craft'):'motorboat');resize();
-function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}
+function animate(){requestAnimationFrame(animate);controls.update();updateRoom();renderer.render(scene,camera);}
 animate();

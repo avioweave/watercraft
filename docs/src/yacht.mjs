@@ -1,6 +1,20 @@
 import {createScene,marineMaterials,sealHullEnd} from './scene.mjs';
 import {addSideLight,addWhiteLight} from './fittings.mjs';
 
+/** Camera in yacht-local Three coordinates: +X bow, +Y up, +Z starboard.
+ * Radial distance alone includes deck and dock viewers, so test the lower room. */
+export function isYachtInteriorVisible(cameraPosition,{length=14.4,inside=false}={}){
+  if(inside===true)return true;
+  if(!Number.isFinite(length)||length<12||length>20)return false;
+  const p=Array.isArray(cameraPosition)?cameraPosition:[cameraPosition?.x,cameraPosition?.y,cameraPosition?.z];
+  if(p.length!==3||!p.every(Number.isFinite))return false;
+  const shift=Math.max(0,(14.4-length)*.42),[x,y,z]=p;
+  if(x<=1.8-shift||x>=6.65-shift||y<-.48||y>1.28)return false;
+  const stairEnd=3.65-shift;
+  const width=x<stairEnd?.47:x<4.55-shift?.82:x<5.7-shift?.82-(x-(4.55-shift))*.16/1.15:.66-(x-(5.7-shift))*.24/.95;
+  return Math.abs(z)<width;
+}
+
 // Original 14.4 m motor yacht. +X is bow, +Y starboard, +Z up; dimensions in metres.
 // Furnishings are optional, but the cut companionway, steps and exterior shell are structural.
 export function createYacht({length=14.4,beam=4.2,draft=1.2,stations=28,interior='hidden',identifier='AV-120'}={}){

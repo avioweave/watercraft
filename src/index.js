@@ -9,13 +9,13 @@ export { createSmallCraftScene } from './small-craft-scene.mjs';
 export { toThreeWatercraft, MARINE_PALETTES } from './three.mjs';
 export { createTourBoat } from './tourboat.mjs';
 export { createTugboat } from './tugboat.mjs';
-export { createYacht } from './yacht.mjs';
+export { createYacht, isYachtInteriorVisible } from './yacht.mjs';
 export { buildHull, seatPosition, sectionAt } from './hull.js';
 export { driftOffset, paddleStrokeAngle, canoeStrokeAngle, oarStrokeAngle } from './behavior.js';
 export { makeRng, mixSeed, hashString } from './rng.js';
 
 // three.js-dependent exports (require the `three` peer dependency to be resolvable).
-export { generateWatercraft, generateDetailedWatercraft, generateWatercraftLOD, createWatercraftBatch, toHullGeometry } from './mesh.js';
+export { generateWatercraft, generateDetailedWatercraft, generateWatercraftLOD, createWatercraftBatch, toHullGeometry, updateYachtInteriorVisibility } from './mesh.js';
 export { getHullMaterial, getWaterMaterial } from './material.js';
 export {
   buildCanoePaddle, buildKayakPaddle, buildOar, buildLifeJacket, buildThwart,

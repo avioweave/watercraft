@@ -12,6 +12,7 @@ import { driftOffset, paddleStrokeAngle, canoeStrokeAngle, oarStrokeAngle } from
 import { SCENE_CATALOG } from './scene-catalog.mjs';
 import { createSmallCraftScene } from './small-craft-scene.mjs';
 import { toThreeWatercraft, validateMarinePalette } from './three.mjs';
+import {isYachtInteriorVisible} from './yacht.mjs';
 
 const smallScenes=new Set(['canoe','kayak','rowboat','jonboat']);
 const smallDefaults={canoe:[4.8,.9,.3],kayak:[3.6,.62,.18],rowboat:[4.2,1.4,.32],jonboat:[4,1.5,.25]};
@@ -20,7 +21,8 @@ function sceneFor(type,input,stations,level='near'){
   if(Object.hasOwn(SCENE_CATALOG,type)) {
     const spec=SCENE_CATALOG[type];
     if(type==='yacht' && !['hidden','near','auto'].includes(input.interior??'hidden'))throw new RangeError('Unknown yacht interior visibility');
-    const visible=type==='yacht'&&level==='near'&&(input.inside===true||input.interior==='near'||input.interior==='auto'&&Number.isFinite(input.cameraDistance)&&input.cameraDistance<=8);
+    const mode=input.interior??(input.inside===true?'auto':'hidden');
+    const visible=type==='yacht'&&level==='near'&&(mode==='near'||mode==='auto');
     return spec.factory({...input,interior:type==='yacht'?(visible?'near':'hidden'):input.interior,length:input.length??spec.length,beam:input.beam??input.beamMax??spec.beam,draft:input.draft??input.depth??spec.draft,stations});
   }
   if(smallScenes.has(type)){
@@ -42,6 +44,7 @@ function sceneGroup(type,input,stations,level='near') {
     const room=new THREE.Group();room.name='below-deck-interior';
     for(const m of [...group.children])if(scene.interiorComponents.includes(m.userData.component))room.add(m);
     group.add(room);
+    room.visible=input.inside===true||input.interior==='near'&&input.cameraPosition==null||isYachtInteriorVisible(input.cameraPosition,{length:input.length??SCENE_CATALOG.yacht.length});
   }
   group.name=`watercraft:${type}:${level}`;
   group.userData.spec={type,length:input.length??SCENE_CATALOG[type]?.length??smallDefaults[type]?.[0],seed:Number.isFinite(input.seed)?input.seed>>>0:1,palette:input.palette??'classic'};
@@ -49,6 +52,14 @@ function sceneGroup(type,input,stations,level='near') {
     if(drift){const d=driftOffset(t,group.userData.spec.seed);group.position.set(d.x,d.y,d.z);group.rotation.set(d.rotX,d.rotY,d.rotZ);}
   };
   return group;
+}
+
+/** Toggle optional furnishings without rebuilding shell or stairs. Pass yacht-local Three coordinates. */
+export function updateYachtInteriorVisibility(group,cameraPosition,{inside=false}={}){
+  const room=group?.getObjectByName?.('below-deck-interior');
+  if(!room||group.userData.spec?.type!=='yacht')return false;
+  room.visible=isYachtInteriorVisible(cameraPosition,{length:group.userData.spec.length,inside});
+  return room.visible;
 }
 
 /** Appearance-complete scene for every workbench type; legacy builder stays compatible. */
