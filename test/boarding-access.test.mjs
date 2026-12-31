@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import {createTourBoat} from '../src/tourboat.mjs';
 import {createTugboat} from '../src/tugboat.mjs';
 import {createPontoon} from '../src/pontoon.mjs';
+import {createSpeedboat} from '../src/speedboat.mjs';
+import {createSailboat} from '../src/sailboat.mjs';
 import {toThreeWatercraft} from '../src/three.mjs';
 
 const points=(s,n)=>s.components[n]?.flatMap(i=>s.triangles[i].map(j=>s.vertices[j]))??[];
@@ -29,6 +31,21 @@ for(const [type,make,cabA,deck,glass] of [
     for(const z of [.68,1.05]) assert.equal(rayHits(s,['winch','winch-drum','bitts','hawser','stack','deck-rail'],[-3.65,.93,z],[-.24,.93,z]).length,0,'starboard route past tow gear');
   } else for(const z of [.55,.9])
     assert.equal(rayHits(s,Object.keys(s.components).filter(n=>n.startsWith('passenger-seat')),[ -1.5,-1.25,z],[-1.5,0,z]).length,0,'port gangway into aisle');
+});
+test('speedboat swim step connects through a central opening in the aft bench to the helm aisle',()=>{
+  const s=createSpeedboat();
+  for(const z of [.29,.38,.52]) assert.equal(rayHits(s,['aft-bench','port-seat','starboard-seat'],[-3,0,z],[-.05,0,z]).length,0,`blocked aisle at ${z}`);
+  assert.ok(points(s,'swim-step').length && points(s,'cockpit-sole').length);
+  assert.ok(rayHits(s,['aft-bench'],[-2.8,.52,.38],[-1.8,.52,.38]).length>0,'bench still flanks entry');
+});
+test('sailboat aft cockpit has an open floor and raised boom over a central route',()=>{
+  const s=createSailboat();
+  assert.ok(s.components.cockpit.some(i=>s.faceMaterials[i]==='deck'&&s.triangles[i].every(j=>Math.abs(s.vertices[j][2]-.07)<1e-8)),'dry textured cockpit sole');
+  assert.ok(points(s,'boarding-step').length,'stern access step');
+  for(const z of [.24,.65,1.55])
+    assert.equal(rayHits(s,['cockpit','deck','boom'],[-2.2,0,z],[.3,0,z]).length,0,`cockpit route at ${z}`);
+  const above=rayHits(s,['cockpit','deck'],[-.4,0,1],[-.4,0,-.5]);
+  assert.ok(above.length && above[0].object.userData.component==='cockpit','sole is not roofed over by deck');
 });
 test('pontoon side boarding gate reaches the dry deck without an intervening rail',()=>{
   const s=createPontoon();

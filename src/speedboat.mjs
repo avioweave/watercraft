@@ -77,14 +77,16 @@ export function createSpeedboat({length=6.2,beam=2.1,draft=.28,stations=20}={}) 
     quad(back[1],[x-.31,y+sw,.41],[x-.43,y+sw*.88,.82],back[2],'upholstery',name);
     tube(back[3],back[2],.007,'shadow','seat-seam');
   }
-  // A bench occupies the stern, with a back cushion rooted on the transom.
-  box([-length*.43,-half*.69,sole],[-length*.34,half*.69,.32],'gelcoat','aft-bench');
-  box([-length*.44,-half*.68,.31],[-length*.30,half*.68,.42],'upholstery','aft-bench');
-  const aftY=half*.67,lower=-length*.42,upper=-length*.47;
-  quad([lower,-aftY,.39],[lower,aftY,.39],[upper,aftY,.59],[upper,-aftY,.59],'upholstery','aft-bench');
-  quad([upper,-aftY,.59],[upper,aftY,.59],[-length*.49,aftY,.56],[-length*.49,-aftY,.56],'upholstery','aft-bench');
-  for(const side of [-1,1])quad([lower,side*aftY,.39],[upper,side*aftY,.59],[-length*.49,side*aftY,.56],[-length*.48,side*aftY,.39],'upholstery','aft-bench');
-  tube([upper,-aftY,.59],[upper,aftY,.59],.007,'shadow','aft-bench');
+  // A split stern bench leaves a genuine center walkthrough from the swim step.
+  const aftY=half*.67,lower=-length*.42,upper=-length*.47,gap=half*.31;
+  for(const side of [-1,1]){
+    const a=side<0?-aftY:gap,b=side<0?-gap:aftY;
+    box([-length*.43,a,sole],[-length*.34,b,.32],'gelcoat','aft-bench');
+    box([-length*.44,a,.31],[-length*.30,b,.42],'upholstery','aft-bench');
+    quad([lower,a,.39],[lower,b,.39],[upper,b,.59],[upper,a,.59],'upholstery','aft-bench');
+    quad([upper,a,.59],[upper,b,.59],[-length*.49,b,.56],[-length*.49,a,.56],'upholstery','aft-bench');
+    tube([upper,a,.59],[upper,b,.59],.007,'shadow','aft-bench');
+  }
   // Low grab rails follow the cockpit coaming and end in its actual gunwale.
   for(const side of [-1,1]) {
     let previous;
