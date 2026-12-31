@@ -28,6 +28,7 @@ test('published docs demo uses a self-contained mirror of the real hull module',
   assert.match(html, /type="importmap"/);
   assert.match(read('docs/demo.mjs'), /new THREE\.WebGLRenderer/);
   assert.match(read('docs/demo.mjs'), /toThreeWatercraft/);
+  assert.match(read('docs/demo.mjs'), /Box3\(\)\.setFromObject\(current\)/);
   assert.equal(read('docs/src/three.mjs'), read('src/three.mjs'));
   assert.ok(read('docs/vendor/three.module.js').length>100000);
   assert.equal(read('docs/src/jetski.mjs'), read('src/jetski.mjs'));

@@ -52,9 +52,12 @@ function rebuild(){
   $('#stations').textContent=presets[craft].stations;
   $('#faces').textContent=raw.triangles.length;
   ['length','beam','draft'].forEach((key,i)=>$('#'+key+'-value').value=`${Number(sliders[i].value).toFixed(i===0?1:2)} m`);
-  const tall=craft==='sailboat';
-  camera.position.set(tall?8:7,tall?6.2:5.5,tall?10:8);
-  controls.target.set(0,tall?1.3:.5,0);controls.update();
+  const bounds=new THREE.Box3().setFromObject(current);
+  const center=bounds.getCenter(new THREE.Vector3());
+  const size=bounds.getSize(new THREE.Vector3());
+  const distance=Math.max(4.5,Math.max(size.x,size.y,size.z)*1.85);
+  const direction=new THREE.Vector3(.58,.45,.67).normalize();
+  controls.target.copy(center);camera.position.copy(center).addScaledVector(direction,distance);controls.update();
 }
 function selectCraft(next){
   if(!Object.hasOwn(presets,next))return;
