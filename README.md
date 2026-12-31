@@ -62,6 +62,8 @@ The `src/three.mjs` adapter turns these component scenes into a real `THREE.Grou
 
 The speedboat is a distinct low, hard-chine planing V-hull with an open aft cockpit rather than a cabin preset. `createSpeedboat` in `src/speedboat.mjs` returns the same scene contract; `toThreeWatercraft(createSpeedboat(options))` produces textured gelcoat, deck and upholstery meshes, framed curved windscreen, pedestal buckets, a low aft bench, coaming grab rails and sterndrive. It is a visual asset, not a hydrodynamic planing model.
 
+The pontoon's `createPontoon` scene uses two independently lofted tapered flotation tubes with a real open center channel and crossmembers below a textured raised deck. Lounge seating, a deck-rooted helm, perimeter rails, four canopy posts with a curved fabric bimini, and an aft outboard remain separate named components. It shares the same `toThreeWatercraft` adapter and remains a visual asset without buoyancy/stability simulation.
+
 Lewis's deduplicated request (implemented types checked; others remain planned):
 - [x] Canoe, kayak, rowboat, jonboat (earlier hull studies)
 - [x] Motorboat / motor boat (pilothouse scene)
@@ -72,7 +74,7 @@ Lewis's deduplicated request (implemented types checked; others remain planned):
 - [ ] Surfboard
 - [ ] Paddleboat
 - [ ] Raft
-- [ ] Pontoon boat
+- [x] Pontoon boat (two tapered buoyancy tubes, crossmembers, raised deck, upholstered lounge, rails, helm, bimini canopy and outboard)
 - [ ] Tugboat
 - [ ] Ship
 - [ ] Freight ship ("freit ship")

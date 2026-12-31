@@ -6,6 +6,7 @@ import { createRowboatHull } from './src/rowboat.mjs';
 import { createJonboatHull } from './src/jonboat.mjs';
 import { createMotorboat } from './src/motorboat.mjs';
 import { createSpeedboat } from './src/speedboat.mjs';
+import { createPontoon } from './src/pontoon.mjs';
 import { createJetSki } from './src/jetski.mjs';
 import { createSailboat } from './src/sailboat.mjs';
 import { toThreeWatercraft } from './src/three.mjs';
@@ -43,6 +44,7 @@ const presets={
   jonboat:{factory:createJonboatHull,length:4,beam:1.5,draft:.25,stations:10,title:'A jonboat, flat and practical.',description:'Flat bottom, squared ends and open interior.',note:'Not a loading or flotation simulation.'},
   motorboat:{factory:createMotorboat,length:6,beam:2.2,draft:.35,stations:16,title:'A motorboat with a pilothouse.',description:'Sculpted chine hull, deck, upholstered seating, helm, integrated cabin glazing and roof, rails and propulsion detail.',note:'Real Three.js geometry and lit materials; stylized, with no propulsion or buoyancy simulation.'},
   speedboat:{factory:createSpeedboat,length:6.2,beam:2.1,draft:.28,stations:20,title:'A low, open speedboat.',description:'A hard-chine planing V carries a closed foredeck, fitted cockpit, curved framed windscreen, bucket seats, aft bench, grab rails and sterndrive.',note:'Textured WebGL asset; planing and propulsion are not physically simulated.'},
+  pontoon:{factory:createPontoon,length:5.5,beam:2.4,draft:.33,stations:16,title:'A pontoon on twin floats.',description:'Two tapered flotation tubes support an open deck, upholstered lounge and side seating, rails, helm, bimini canopy and aft outboard.',note:'Visual buoyancy tubes and equipment; no load or stability simulation.'},
   jetski:{factory:createJetSki,length:3.2,beam:1.15,draft:.2,stations:16,title:'A jet ski built for one or two.',description:'Closed bow, recessed footwells, padded saddle, handlebars and jet nozzle.',note:'Stylized personal watercraft, not a wake simulation.'},
   sailboat:{factory:createSailboat,length:5.2,beam:1.7,draft:.3,stations:16,title:'A sailboat with a working silhouette.',description:'A cockpit, fin keel, mast, boom, mainsail, jib and rigging.',note:'Sails do not trim or generate force.'},
 };
