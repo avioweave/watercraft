@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createMotorboat } from '../src/motorboat.mjs';
+import * as THREE from 'three';
+import { toThreeWatercraft } from '../src/three.mjs';
 
 const bounds = (vertices) => vertices.reduce((b, [x,y,z]) => ({
   minX: Math.min(b.minX,x), maxX: Math.max(b.maxX,x), minY: Math.min(b.minY,y), maxY: Math.max(b.maxY,y), minZ: Math.min(b.minZ,z), maxZ: Math.max(b.maxZ,z),
@@ -67,4 +69,22 @@ test('motorboat finite across slider extremes and invalid inputs rejected', () =
   }
   assert.throws(() => createMotorboat({beam:Infinity}), RangeError);
   assert.throws(() => createMotorboat({stations:3}), RangeError);
+});
+
+test('a person can cross the full rear doorway below a standing-height roof',()=>{
+  const s=createMotorboat();
+  const group=toThreeWatercraft(s);
+  const fixed=group.children.filter(m=>['cabin','windshield','window-frame'].includes(m.userData.component));
+  const ray=new THREE.Raycaster();ray.far=1;
+  const hits=(y,z)=>{
+    ray.set(new THREE.Vector3(-.25,z,-y),new THREE.Vector3(1,0,0));
+    return ray.intersectObjects(fixed).filter(h=>h.distance<.8);
+  };
+  for(const y of [-.22,0,.22]) for(const z of [.28,.65,1.1,1.55])
+    assert.equal(hits(y,z).length,0,`rear entry blocked at ${y}, ${z}`);
+  assert.ok(hits(.61,.8).length>0,'adjacent fixed wall remains solid');
+  const roof=s.components.roof.flatMap(i=>s.triangles[i].map(j=>s.vertices[j]));
+  assert.ok(Math.min(...roof.map(p=>p[2]))>=1.85,'real standing clearance from the cabin floor');
+  assert.ok(s.components['cabin-floor']?.length>0,'walkable cabin floor');
+  for(const name of ['navigation-light','id-plate','fire-gear']) assert.ok(s.components[name]?.length>0,name);
 });
