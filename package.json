@@ -1,16 +1,45 @@
 {
   "name": "@avioweave/watercraft",
   "version": "0.1.0",
-  "private": true,
+  "description": "AvioWeave Watercraft: procedural small-craft (canoes, kayaks, johnboats, rowboats, jetskis, speedboats, pontoons, sailboats, tour boats, tugboats and yachts) for three.js, built from a lofted hull cross-section, with attachable paddles/oars/fittings/life jackets and simple on-water drift/paddling animation hooks. Part of the AvioWeave family.",
   "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src/",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test"
   },
+  "peerDependencies": {
+    "three": ">=0.160.0"
+  },
   "devDependencies": {
     "three": "^0.170.0"
   },
-  "peerDependencies": {
-    "three": ">=0.160.0"
-  }
+  "keywords": [
+    "avioweave",
+    "three",
+    "threejs",
+    "procedural",
+    "watercraft",
+    "boats",
+    "canoe",
+    "kayak",
+    "yacht",
+    "flight-simulator"
+  ],
+  "author": "Lewis Moten",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/avioweave/watercraft.git"
+  },
+  "homepage": "https://avioweave.github.io/watercraft/"
 }
