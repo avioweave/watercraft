@@ -60,12 +60,14 @@ The new `createMotorboat` scene returns the existing `vertices`, `triangles`, an
 
 The `src/three.mjs` adapter turns these component scenes into a real `THREE.Group` containing `THREE.BufferGeometry` and lit `THREE.MeshStandardMaterial` meshes. It maps source +Z up to Three.js +Y up. Install `three` in a consuming sim (peer dependency) and call `toThreeWatercraft(createMotorboat(options))`, `toThreeWatercraft(createJetSki(options))`, or `toThreeWatercraft(createSailboat(options))`. Components are named Mesh children (`windshield`, `roof`, `port-seat`, etc.); a component with multiple materials also has `component:material` children and all pieces carry `userData.component`. Materials are shared within a group. Dispose geometries, material maps, and materials when replacing a group. The Pages preview is lit WebGL with orbit and zoom; `docs/vendor` mirrors the pinned Three.js package and its MIT license. `src/textures.mjs` generates original deterministic color, normal and roughness maps for gelcoat, long-plank deck and marine upholstery; UVs drive these maps in the WebGL renderer, not just metadata. The motorboat's glazing is divided into framed panes, with a roof seam, contoured cushion/seam geometry, seat armrests, and a steering wheel. Reproducible review URLs: `?craft=motorboat&view=quarter`, `?craft=motorboat&view=side`, and `?craft=motorboat&view=detail`. The scene geometry remains stylized; there are no photographic PBR maps, realistic water or propulsion forces.
 
+The speedboat is a distinct low, hard-chine planing V-hull with an open aft cockpit rather than a cabin preset. `createSpeedboat` in `src/speedboat.mjs` returns the same scene contract; `toThreeWatercraft(createSpeedboat(options))` produces textured gelcoat, deck and upholstery meshes, framed curved windscreen, pedestal buckets, a low aft bench, coaming grab rails and sterndrive. It is a visual asset, not a hydrodynamic planing model.
+
 Lewis's deduplicated request (implemented types checked; others remain planned):
 - [x] Canoe, kayak, rowboat, jonboat (earlier hull studies)
 - [x] Motorboat / motor boat (pilothouse scene)
 - [x] Jet ski / personal watercraft (closed foredeck, footwells, saddle, handlebars, jet outlet)
 - [x] Sailboat (cockpit, keel, mast, boom, main and jib sailcloth, stays)
-- [ ] Speedboat
+- [x] Speedboat (low planing V, open cockpit, curved framed windscreen, bucket seats, aft bench, grab rails, sterndrive)
 - [ ] Tour boat
 - [ ] Surfboard
 - [ ] Paddleboat
