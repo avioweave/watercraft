@@ -35,6 +35,21 @@ test('yacht silhouette has a rising bow, tapered tiered house and attached bow d
   assert.ok(part(g,'foredeck').some(m=>m.material.normalMap&&m.material.roughnessMap),'deck uses sampled PBR finish');
 });
 
+test('yacht sheer paint stands clear of hull skin across its full height',()=>{
+  for(const stations of [8,28,64]){
+    const g=generateDetailedWatercraft({type:'yacht',stations});
+    const hull=verts(g,'hull'),stripe=verts(g,'sheer-band');
+    for(const [x,y,z] of stripe){
+      const section=hull.filter(v=>Math.abs(v[0]-x)<1e-4&&Math.sign(v[2])===Math.sign(z)&&Math.abs(v[2])>0);
+      const rim=section.reduce((a,b)=>b[1]>a[1]?b:a);
+      const shoulder=section.find(v=>Math.abs(v[1]-.38)<1e-4);
+      assert.ok(rim&&shoulder,`hull section exists at ${x}`);
+      const skinBeam=shoulder[2]+(rim[2]-shoulder[2])*(y-.38)/(rim[1]-.38);
+      assert.ok(Math.abs(z)-Math.abs(skinBeam)>.008,`stripe at ${x},${y} clears hull by 8 mm`);
+    }
+  }
+});
+
 test('yacht helm and optional lower room have readable instruments, cabinetry and warm lights',()=>{
   const near=generateDetailedWatercraft({type:'yacht',interior:'near'}),hidden=generateDetailedWatercraft({type:'yacht'});
   for(const name of ['helm-display','helm-throttle','galley-cabinet','galley-drawer','cabin-light','berth-storage']){
@@ -67,11 +82,18 @@ test('boarding-to-helm-to-lower-room route has cut walls and a human-sized stair
   for(const z of [1.2,1.5,1.8])assert.equal(ray(g,['foredeck'],[2.7,z,0],[2.7,-.2,0]).length,0,'open hatch above stairs');
   const stairs=verts(g,'companion-stair'),steps=[...new Set(stairs.map(v=>v[1].toFixed(3)))].map(Number).sort((a,b)=>a-b);
   const risers=verts(g,'companion-riser');
+  const treadHalfBeam=Math.max(...stairs.map(v=>Math.abs(v[2])));
+  const stringerInboard=Math.min(...verts(g,'stair-stringer').map(v=>Math.abs(v[2])));
+  assert.ok(treadHalfBeam>=stringerInboard-.005,'treads meet the stair stringers without sky-blue edge gaps');
   assert.ok(risers.length>=7*12,'seven opaque risers screen hull paint behind open treads');
   const stairLiner=verts(g,'stairwell-liner');
   assert.ok(stairLiner.length>=6,'dry sloped backing prevents seeing blue hull through steps');
   assert.ok(Math.min(...stairLiner.map(v=>v[1]))>-.75,'stairwell backing stays above minimum-draft keel');
   assert.ok(verts(g,'stairwell-wall').length>=12,'both solid stairwell sidewalls screen blue hull paint');
+  for(const side of [-1,1]){
+    const hits=ray(g,['stairwell-wall'],[2.65,.35,0],[2.65,.35,side*.75]);
+    assert.ok(hits.length,`stairwell ${side<0?'port':'starboard'} wall faces the walking route`);
+  }
   assert.ok(steps.length>=8,'individual grounded treads');
   const treadTops=steps.filter(z=>z>=-.53&&z<=.7);
   assert.ok(treadTops.length>=7);

@@ -34,7 +34,11 @@ export function createYacht({length=14.4,beam=4.2,draft=1.2,stations=28,interior
     for(let j=0;j<8;j++)quad(a[j+1],b[j+1],b[j],a[j],j>=3&&j<=4?'bottom':'gelcoat','hull');
     for(const side of [-1,1]){
       const j=side<0?0:8,p=a[j],q=b[j];
-      quad(p,q,[q[0],q[1]*.997,q[2]-.095],[p[0],p[1]*.997,p[2]-.095],'navy','sheer-band');
+      // Keep the decorative band just outside the lofted skin, including its top edge.
+      // Its old 0.997-width lower edge nearly coincided with the hull interpolation.
+      const raised=p=>[p[0],p[1]+side*.014,p[2]];
+      const lowered=p=>[p[0],side*(Math.abs(p[1])*(1-.03*.095/(p[2]-.38))+.014),p[2]-.095];
+      quad(raised(p),raised(q),lowered(q),lowered(p),'navy','sheer-band');
     }
   }
   sealHullEnd(face,rings[0],'gelcoat','transom',-1);
@@ -120,8 +124,8 @@ export function createYacht({length=14.4,beam=4.2,draft=1.2,stations=28,interior
   const stairEnd=c(3.65),n=7,run=(stairEnd-cabB)/n,rise=(deckTop-lower)/n;
   for(let i=0;i<n;i++){
     const x0=cabB+i*run,x1=x0+run,z=deckTop-(i+1)*rise;
-    box([x0,-.43,z-.07],[x1,.43,z],'deck','companion-stair');
-    box([x1-.035,-.43,z-.07],[x1,.43,z+rise-.025],'wood','companion-riser');
+    box([x0,-.48,z-.07],[x1,.48,z],'deck','companion-stair');
+    box([x1-.035,-.48,z-.07],[x1,.48,z+rise-.025],'wood','companion-riser');
   }
   quad([cabB,-.47,deckTop-.18],[stairEnd,-.47,lower-.18],[stairEnd,.47,lower-.18],[cabB,.47,deckTop-.18],'wood','stairwell-liner');
   for(const side of [-1,1])quad([cabB,side*.50,deckTop-.18],[stairEnd,side*.50,lower-.18],[stairEnd,side*.50,1.34],[cabB,side*.50,1.34],'wood','stairwell-wall');
