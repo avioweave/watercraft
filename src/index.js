@@ -9,6 +9,7 @@ export { createSmallCraftScene } from './small-craft-scene.mjs';
 export { toThreeWatercraft, MARINE_PALETTES } from './three.mjs';
 export { createTourBoat } from './tourboat.mjs';
 export { createTugboat } from './tugboat.mjs';
+export { createYacht } from './yacht.mjs';
 export { buildHull, seatPosition, sectionAt } from './hull.js';
 export { driftOffset, paddleStrokeAngle, canoeStrokeAngle, oarStrokeAngle } from './behavior.js';
 export { makeRng, mixSeed, hashString } from './rng.js';

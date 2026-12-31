@@ -1,0 +1,134 @@
+import {createScene,marineMaterials,sealHullEnd} from './scene.mjs';
+import {addSideLight,addWhiteLight} from './fittings.mjs';
+
+// Original 14.4 m motor yacht. +X is bow, +Y starboard, +Z up; dimensions in metres.
+// Furnishings are optional, but the cut companionway, steps and exterior shell are structural.
+export function createYacht({length=14.4,beam=4.2,draft=1.2,stations=28,interior='hidden',identifier='AV-120'}={}){
+  if(![length,beam,draft].every(Number.isFinite)||length<12||length>20||beam<3.5||beam>5.5||draft<.75||draft>1.8||!Number.isInteger(stations)||stations<8||stations>128)throw new RangeError('Yacht needs a full-size, finite hull and 8–128 sections');
+  if(!['hidden','near'].includes(interior))throw new RangeError('Unknown interior detail state');
+  if(!/^[A-Z0-9-]{2,12}$/.test(identifier))throw new RangeError('Identifier must be 2–12 uppercase letters, digits or dashes');
+  const materials={...marineMaterials,navy:{color:'#294651',roughness:.39,finish:'painted sheer'},wood:{color:'#a48560',roughness:.72,finish:'varnished marine wood'},linen:{color:'#ddd4bd',roughness:.88,finish:'berth fabric'},portLens:{color:'#c94440',roughness:.2,emissive:'#722025',emissiveIntensity:.35,finish:'illustrative port lens'},starboardLens:{color:'#40a685',roughness:.2,emissive:'#164d39',emissiveIntensity:.35,finish:'illustrative starboard lens'},whiteLens:{color:'#f6f4e7',roughness:.2,emissive:'#eeeecc',emissiveIntensity:.35,finish:'illustrative white lens'},safetyRed:{color:'#c84d3d',roughness:.5,finish:'illustrative safety fixture'}};
+  const {scene,face,quad,box,tube}=createScene(materials),half=beam/2,stern=-length/2,bow=length/2;
+  // Shorter hulls keep the same safe 1.85 m stair run by moving the entire house/room aft.
+  const shift=Math.max(0,(14.4-length)*.42),c=x=>x-shift;
+  const width=x=>{const t=(x+length/2)/length;return half*(.84+.16*Math.sin(Math.PI*t))*Math.max(.12,Math.pow(Math.min(1,(1-t)/.26),.62));};
+  const sheer=x=>1.3+.1*(x+length/2)/length;
+  const ring=x=>{const w=width(x),z=sheer(x);return [[x,-w,z],[x,-w*.97,.38],[x,-w*.88,-draft*.23],[x,-w*.55,-draft*.78],[x,0,-draft],[x,w*.55,-draft*.78],[x,w*.88,-draft*.23],[x,w*.97,.38],[x,w,z]];};
+  const rings=Array.from({length:stations+1},(_,i)=>ring(stern+length*i/stations));
+  for(let i=0;i<stations;i++){
+    const a=rings[i],b=rings[i+1];
+    for(let j=0;j<8;j++)quad(a[j+1],b[j+1],b[j],a[j],j>=3&&j<=4?'bottom':'gelcoat','hull');
+    for(const side of [-1,1]){
+      const j=side<0?0:8,p=a[j],q=b[j];
+      quad(p,q,[q[0],q[1]*.997,q[2]-.095],[p[0],p[1]*.997,p[2]-.095],'navy','sheer-band');
+    }
+  }
+  sealHullEnd(face,rings[0],'gelcoat','transom',-1);
+  sealHullEnd(face,rings[stations],'gelcoat','stem',1);
+  const cabA=c(-1.4),cabB=c(1.8),h=1.26,deckTop=.68,deckBottom=.59,roofZ=2.93,low=1.18,door=.52,hatchEnd=c(3.8),lower=-.52;
+  // Cockpit and house are two abutting slabs, not overlapping coplanar floors.
+  box([stern+.12,-half*.73,deckBottom],[cabA,half*.73,deckTop],'deck','cockpit-deck');
+  box([cabA,-h,deckBottom],[cabB,h,deckTop],'deck','house-floor');
+  box([stern-.30,-half*.40,.43],[stern+.20,half*.40,.53],'deck','boarding-platform');
+  for(const side of [-1,1]){
+    const y=side*h;
+    const wall=[[cabA,y,deckTop],[cabB,y,deckTop],[cabB,y,low],[cabA,y,low]];
+    quad(...(side<0?wall:wall.reverse()),'gelcoat','house-wall');
+    const pane=[[cabA,y,low],[cabB,y,low],[cabB-.12,y,roofZ-.09],[cabA+.10,y,roofZ-.09]];
+    quad(...(side<0?pane:pane.reverse()),'glass','house-glass');
+    for(const x of [cabA,cabB])tube([x,y,low],[x+(x===cabA?.10:-.12),y,roofZ-.09],.028,'metal','window-frame');
+    tube([cabA,y,low],[cabB,y,low],.027,'metal','window-frame');
+  }
+  // Full-height center openings in both fixed bulkheads, through lower AND glazed skin.
+  for(const x of [cabA,cabB]){
+    for(const [a,b] of [[-h,-door],[door,h]]){
+      quad([x,a,deckTop],[x,b,deckTop],[x,b,low],[x,a,low],'gelcoat','house-wall');
+      quad([x,a,low],[x,b,low],[x+(x===cabA?.10:-.12),b,roofZ-.09],[x+(x===cabA?.10:-.12),a,roofZ-.09],'glass','house-glass');
+    }
+    for(const y of [-door,door])tube([x,y,deckTop],[x+(x===cabA?.10:-.12),y,roofZ-.09],.027,'metal','door-jamb');
+  }
+  box([cabA-.07,-h-.08,roofZ-.07],[cabB+.04,h+.08,roofZ+.06],'gelcoat','roof');
+  for(const y of [-h,h])tube([cabA-.07,y,roofZ+.01],[cabB+.04,y,roofZ+.01],.018,'metal','roof-seam');
+  // A tapered foredeck has an actual two-metre companionway aperture, not a painted hatch.
+  const xs=[cabB,...rings.map(r=>r[0][0]).filter(x=>x>cabB&&x<bow),hatchEnd,bow].sort((a,b)=>a-b).filter((x,i,a)=>i===0||x-a[i-1]>1e-6);
+  for(let i=0;i<xs.length-1;i++){
+    const xa=xs[i],xb=xs[i+1],wa=width(xa),wb=width(xb),open=xa<hatchEnd-1e-6;
+    if(open){
+      quad([xa,-wa,sheer(xa)],[xb,-wb,sheer(xb)],[xb,-door,1.35],[xa,-door,1.35],'deck','foredeck');
+      quad([xa,door,1.35],[xb,door,1.35],[xb,wb,sheer(xb)],[xa,wa,sheer(xa)],'deck','foredeck');
+    }else{
+      quad([xa,-wa,sheer(xa)],[xb,-wb,sheer(xb)],[xb,0,1.39],[xa,0,1.39],'deck','foredeck');
+      quad([xa,0,1.39],[xb,0,1.39],[xb,wb,sheer(xb)],[xa,wa,sheer(xa)],'deck','foredeck');
+    }
+  }
+  for(const y of [-door,door])tube([cabB,y,1.35],[hatchEnd,y,1.35],.025,'metal','hatch-coaming');
+  // Seven 0.171 m risers over 1.85 m; the upper and lower landings connect to real floors.
+  const stairEnd=c(3.65),n=7,run=(stairEnd-cabB)/n,rise=(deckTop-lower)/n;
+  for(let i=0;i<n;i++){
+    const x0=cabB+i*run,x1=x0+run,z=deckTop-(i+1)*rise;
+    box([x0,-.43,z-.07],[x1,.43,z],'deck','companion-stair');
+  }
+  for(const side of [-1,1])quad([cabB,side*.47,deckTop],[stairEnd,side*.47,lower],[stairEnd,side*.47,lower-.10],[cabB,side*.47,deckTop-.10],'wood','stair-stringer');
+  for(const [xa,xb,wa,wb] of [[stairEnd,c(4.55),.83,.82],[c(4.55),c(5.7),.82,.66],[c(5.7),c(6.65),.66,.42]])
+    quad([xa,-wa,lower],[xb,-wb,lower],[xb,wb,lower],[xa,wa,lower],'deck','lower-sole');
+  // Interior bulkhead liners close the aft and outboard view; no double-sided hull paint as wall.
+  for(const side of [-1,1])quad([stairEnd,side*.84,lower],[c(5.7),side*.65,lower],[c(5.7),side*.60,1.32],[stairEnd,side*.82,1.32],'wood','lower-liner');
+  quad([c(6.65),-.42,lower],[c(6.65),.42,lower],[c(6.65),.42,1.30],[c(6.65),-.42,1.30],'wood','lower-bulkhead');
+  // Helm is offset starboard so a person can walk through the center to the hatch.
+  box([c(.72),.58,deckTop],[c(1.45),1.15,1.32],'gelcoat','helm');
+  box([c(1.08),.63,1.32],[c(1.48),1.11,1.40],'shadow','helm');
+  const wheel=[c(.55),.90,1.48],wheelR=.21;
+  tube([c(.95),.90,1.36],wheel,.025,'metal','helm-wheel');
+  for(let i=0;i<16;i++){
+    const at=a=>[wheel[0],wheel[1]+wheelR*Math.cos(a),wheel[2]+wheelR*Math.sin(a)];
+    tube(at(i*Math.PI/8),at((i+1)*Math.PI/8),.014,'metal','helm-wheel');
+    if(i%4===0)tube(wheel,at(i*Math.PI/8),.012,'metal','helm-wheel');
+  }
+  box([c(-.75),.59,deckTop],[c(-.35),1.06,1.1],'metal','helm-seat');
+  box([c(-.90),.50,1.08],[c(-.22),1.15,1.23],'upholstery','helm-seat');
+  quad([c(-.90),.50,1.15],[c(-.90),1.15,1.15],[c(-1.10),1.08,1.77],[c(-1.10),.57,1.77],'upholstery','helm-seat');
+  // Continuous side rails are outside the house and leave the aft boarding route clear.
+  for(const side of [-1,1]){
+    const y=side*half*.87;
+    for(const x of [stern+.65,stern+2,cabA,cabB])tube([x,y,1.20],[x,y,1.72],.021,'metal','guard-rail');
+    tube([stern+.65,y,1.72],[cabB,y,1.72],.022,'metal','guard-rail');
+  }
+  addWhiteLight({face,quad,tube},[c(.65),0,roofZ+.50],roofZ+.06);
+  for(const side of [-1,1])addSideLight({face,quad},[c(1.2),side*h*.91,roofZ+.16],side);
+  // Illustrative safety gear and fixed inboard drives; no operational/compliance claim.
+  tube([stern+.83,-half*.46,.78],[stern+.83,-half*.46,1.14],.085,'safetyRed','fire-gear');
+  box([stern+.72,-half*.54,.7],[stern+.94,-half*.38,.78],'metal','fire-gear');
+  for(const side of [-1,1]){
+    tube([stern+.15,side*.53,-draft*.56],[stern-.3,side*.53,-draft*.88],.035,'metal','inboard-shaft');
+    for(let j=0;j<3;j++){
+      const a=j*2*Math.PI/3,y=side*.53;
+      face([[stern-.31,y,-draft*.86],[stern-.40,y+.18*Math.cos(a),-draft*.86+.18*Math.sin(a)],[stern-.39,y+.18*Math.cos(a+.65),-draft*.86+.18*Math.sin(a+.65)]],'metal','inboard-prop');
+    }
+  }
+  // Raised transom plaque with actual variable seven-stroke glyph geometry.
+  box([stern-.031,-.69,.88],[stern-.017,.69,1.16],'navy','identifier-plate');
+  const glyph={A:'abcefg',V:'bcdef',N:'abcefg',X:'bcdef',R:'abefg',E:'adefg',S:'acdfg',T:'defg',Y:'bcdfg',L:'def',H:'bcefg',I:'bc',O:'abcdef',M:'abcefg',P:'abeg',D:'bcdeg',C:'adef',U:'bcdef',G:'acdef',B:'cdefg','-':'g',0:'abcdef',1:'bc',2:'abdeg',3:'abcdg',4:'bcfg',5:'acdfg',6:'acdefg',7:'abc',8:'abcdefg',9:'abcdfg'};
+  const strokes={a:[.16,.84,.84,.84],b:[.84,.84,.84,.5],c:[.84,.5,.84,.16],d:[.16,.16,.84,.16],e:[.16,.5,.16,.16],f:[.16,.84,.16,.5],g:[.16,.5,.84,.5]};
+  for(let i=0;i<identifier.length;i++)for(const c of glyph[identifier[i]]??'g'){
+    const [u,z,U,Z]=strokes[c],center=(i-(identifier.length-1)/2)*.19;
+    const y0=center+(u-.5)*.16,y1=center+(U-.5)*.16,z0=1.02+(z-.5)*.24,z1=1.02+(Z-.5)*.24,r=.008,x=stern-.033;
+    if(Math.abs(y1-y0)>Math.abs(z1-z0))quad([x,Math.min(y0,y1),z0-r],[x,Math.min(y0,y1),z0+r],[x,Math.max(y0,y1),z0+r],[x,Math.max(y0,y1),z0-r],'gelcoat','identifier-mark');
+    else quad([x,y0-r,Math.min(z0,z1)],[x,y0-r,Math.max(z0,z1)],[x,y0+r,Math.max(z0,z1)],[x,y0+r,Math.min(z0,z1)],'gelcoat','identifier-mark');
+  }
+  if(interior==='near'){
+    // Tapered V-berth is full adult length; cabinetry sits to port, not in the stair corridor.
+    const a=c(4.46),b=c(6.48),z=-.15;
+    quad([a,-.69,z],[b,-.38,z],[b,.38,z],[a,.69,z],'linen','berth');
+    for(const side of [-1,1])quad([a,side*.69,lower],[b,side*.38,lower],[b,side*.38,z],[a,side*.69,z],'wood','berth');
+    box([c(3.83),-1.05,lower],[c(4.38),-.57,.31],'wood','galley');
+    box([c(3.81),-1.07,.31],[c(4.40),-.55,.39],'metal','galley');
+    box([c(4.0),-.91,.391],[c(4.22),-.66,.405],'shadow','galley-sink');
+    tube([c(4.05),-.72,.405],[c(4.05),-.72,.56],.012,'metal','galley-tap');
+    box([c(4.47),-.57,lower],[c(4.55),-.44,.40],'wood','room-partition');
+  }
+  scene.identifier=identifier;
+  scene.interiorComponents=['berth','galley','galley-sink','galley-tap','room-partition'];
+  scene.gunwales.port=rings.map(r=>{scene.vertices.push([...r[0]]);return scene.vertices.length-1;});
+  scene.gunwales.starboard=rings.map(r=>{scene.vertices.push([...r[8]]);return scene.vertices.length-1;});
+  return scene;
+}

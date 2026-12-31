@@ -8,7 +8,7 @@ const types=[...small,...Object.keys(SCENE_CATALOG)];
 const p=(a,i)=>[a.getX(i),a.getY(i),a.getZ(i)];
 const key=v=>v.map(n=>Math.round(n*1e5)).join(',');
 test('walkable deck surfaces face upward rather than relying on DoubleSide',()=>{
-  const probes={motorboat:['deck',-1],speedboat:['cockpit-sole',-1],pontoon:['deck',0],jetski:['boarding-platform',-1.48],sailboat:['cockpit',-.4],tourboat:['passenger-deck',0],tugboat:['aft-deck',-2],canoe:['floor',0],kayak:['floor',0],rowboat:['floor',0],jonboat:['floor',0]};
+  const probes={motorboat:['deck',-1],speedboat:['cockpit-sole',-1],pontoon:['deck',0],jetski:['boarding-platform',-1.48],sailboat:['cockpit',-.4],tourboat:['passenger-deck',0],tugboat:['aft-deck',-2],yacht:['cockpit-deck',-3],canoe:['floor',0],kayak:['floor',0],rowboat:['floor',0],jonboat:['floor',0]};
   const bad=[];
   for(const type of types)for(const [level,{object:g}] of generateWatercraftLOD({type}).levels.entries()){
     const [component,x]=probes[type],ray=new THREE.Raycaster(new THREE.Vector3(x,6,0),new THREE.Vector3(0,-1,0));ray.far=10;
@@ -71,7 +71,7 @@ function overlap2(a,b){
 
 test('horizontal walking skins do not overlap at near-coincident heights across any LOD',()=>{
   const bad=[];
-  const walking=new Set(['deck','cockpit-sole','swim-step','passenger-deck','cabin-floor','aft-deck','bow-deck','foredeck','boarding-step','cockpit']);
+  const walking=new Set(['deck','cockpit-sole','swim-step','passenger-deck','cabin-floor','aft-deck','bow-deck','foredeck','boarding-step','cockpit','cockpit-deck','house-floor','lower-sole','companion-stair']);
   for(const type of types)for(const [level,{object:g}] of generateWatercraftLOD({type}).levels.entries()){
     const faces=[];
     for(const m of g.children){
@@ -118,7 +118,7 @@ test('every displayed LOD has no coincident opaque triangle pair between exterio
 });
 
 test('submerged end caps on blunt hulls face outward at each LOD',()=>{
-  const blunt=['motorboat','speedboat','sailboat','tourboat','tugboat'];
+  const blunt=['motorboat','speedboat','sailboat','tourboat','tugboat','yacht'];
   const bad=[];
   for(const type of blunt)for(const [level,{object:g}] of generateWatercraftLOD({type}).levels.entries()){
     for(const mesh of g.children.filter(m=>['bow-cap','stem','transom'].includes(m.userData.component))){

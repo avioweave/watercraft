@@ -61,9 +61,11 @@ import { generateWatercraft, generateDetailedWatercraft, generateWatercraftLOD, 
 const boat = generateDetailedWatercraft({ type: 'tourboat', palette: 'harbor' });
 const lod = generateWatercraftLOD({ type: 'jetski', palette: 'sunset' });
 scene.add(lod); // THREE.LOD: near 0 m, mid 15 m, far 45 m
+const cabin = generateDetailedWatercraft({ type: 'yacht', interior: 'auto', cameraDistance: 5 });
+const yachtLOD = generateWatercraftLOD({ type: 'yacht', inside: true });
 ```
 
-`generateDetailedWatercraft` renders all eleven workbench types with their complete source scenes. `generateWatercraft` accepts all seven detailed `SCENE_CATALOG` keys plus the four displayed small-craft keys (`canoe`, `kayak`, `rowboat`, `jonboat`). The original five `CATALOG` keys and accessory/animation behavior remain available; `canoe` and `rowboat` retain their legacy direct-builder behavior, while `generateDetailedWatercraft` and the LOD API render their fitted scene versions. `kayak_sitin`, `kayak_sitontop`, and `johnboat` remain legacy aliases/keys. An explicit unknown type throws `RangeError` instead of silently becoming a canoe; omitting type still defaults to canoe.
+`generateDetailedWatercraft` renders all twelve workbench types with their complete source scenes. `generateWatercraft` accepts all eight detailed `SCENE_CATALOG` keys plus the four displayed small-craft keys (`canoe`, `kayak`, `rowboat`, `jonboat`). The original five `CATALOG` keys and accessory/animation behavior remain available; `canoe` and `rowboat` retain their legacy direct-builder behavior, while `generateDetailedWatercraft` and the LOD API render their fitted scene versions. `kayak_sitin`, `kayak_sitontop`, and `johnboat` remain legacy aliases/keys. An explicit unknown type throws `RangeError` instead of silently becoming a canoe; omitting type still defaults to canoe.
 
 Every displayed craft's LOD levels are recognizable `THREE.Group` scenes, not a distant box. Station counts decrease from near to far; mid and far omit progressively smaller fittings. `classic`, `harbor`, and `sunset` tint the sampled gelcoat/deck/upholstery color maps while retaining generated normal and roughness maps. The source-space scene factory and `toThreeWatercraft(scene,{palette})` remain independently usable. The Pages workbench supports `?craft=tourboat&view=entry&palette=harbor` for an aft eye-height review; the camera is a review position, not a collision-enabled first-person controller. Models have no buoyancy, locomotion, collision response or equipment-compliance certification.
 
@@ -81,6 +83,8 @@ The tour boat's `createTourBoat` scene is a larger broad displacement launch rat
 
 The tugboat's `createTugboat` scene is a compact heavy-displacement workboat, not a passenger variant. Its deep red hull carries a high glazed wheelhouse and aft working deck with radial winch drum, planted bitts, stowed hawser, fairlead, rubber belting and tire fenders. An exhaust stack, side rails, helm chair, searchlight and navigation lenses are separate named fittings. Original deterministic color/normal/roughness samples cover painted hull, rubber, rope, gelcoat, teak-tone deck and upholstery; the adapter consumes the maps. `SCENE_CATALOG.tugboat` supplies the browser demo and `src/index.js` exports the factory. Towing force, exhaust and navigation behavior are not simulated.
 
+`createYacht` makes a 14.4 m visual motor yacht, adjustable from 12 m: a lofted and closed hull, aft boarding platform, pilothouse with two full-height door openings, an open foredeck companionway, seven stepped treads and a lower sole. The full-size galley and tapered berth are only included by `generateDetailedWatercraft({type:'yacht',interior:'near'})`, `interior:'auto'` with `cameraDistance <= 8`, or `inside:true`; mid/far LOD never includes furniture. These meshes are grouped under `below-deck-interior` for visibility control. The demo offers `?craft=yacht&view=cabin` and an optional `?interior=near&view=detail`; other external views do not create the room furniture. Boarding, stairs, lights, fire gear and transom marks are illustrative geometry, not collision, mobility, stability or equipment-compliance systems.
+
 Lewis's deduplicated request (implemented types checked; others remain planned):
 - [x] Canoe, kayak, rowboat, jonboat (earlier hull studies)
 - [x] Motorboat / motor boat (pilothouse scene)
@@ -95,7 +99,7 @@ Lewis's deduplicated request (implemented types checked; others remain planned):
 - [x] Tugboat (compact deep hull, high wheelhouse, towing winch/bitts/hawser, fenders, stack, rails and nav lights)
 - [ ] Ship
 - [ ] Freight ship ("freit ship")
-- [ ] Yacht
+- [x] Yacht (fitted visual motor yacht with conditional berth/galley and a cut companionway)
 - [ ] Steamboat — note: Lewis has a real precedent already ported into the county sim, **Calliope Run**
   (`kognabo/calliope-run`, a stern-wheel Mississippi steamboat built entirely from code: turning stern
   wheel, lowering landing stage, calliope with steam, passengers/deckhands, smoke/wake/steam). Check

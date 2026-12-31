@@ -1,0 +1,88 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import {readFileSync} from 'node:fs';
+import {SCENE_CATALOG,generateDetailedWatercraft,generateWatercraftLOD} from '../src/index.js';
+const meshes=g=>{const a=[];g.traverse(o=>{if(o.isMesh)a.push(o);});return a;};
+const part=(g,name)=>meshes(g).filter(m=>m.userData.component===name);
+const verts=(g,name)=>part(g,name).flatMap(m=>{const a=m.geometry.attributes.position;return Array.from({length:a.count},(_,i)=>[a.getX(i),a.getY(i),a.getZ(i)]);});
+const ray=(g,names,a,b)=>{
+  const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),r=new THREE.Raycaster(start,end.clone().sub(start).normalize());r.far=start.distanceTo(end);
+  return r.intersectObjects(meshes(g).filter(m=>names.includes(m.userData.component)));
+};
+const triangles=g=>meshes(g).reduce((n,m)=>n+m.geometry.attributes.position.count/3,0);
+
+test('a yacht is a sealed, fitted fourteen-metre scene with exterior identity',()=>{
+  assert.ok(SCENE_CATALOG.yacht);
+  const g=generateDetailedWatercraft({type:'yacht',identifier:'NX-742'}),s=g.userData.sourceScene;
+  assert.ok(s.vertices.every(v=>v.every(Number.isFinite)));
+  for(const n of ['hull','transom','stem','foredeck','cockpit-deck','house-wall','house-glass','roof','helm-wheel','boarding-platform','navigation-light','navigation-white-lens','identifier-mark','companion-stair','lower-sole'])assert.ok(part(g,n).length,n);
+  assert.equal(s.identifier,'NX-742');
+  const other=generateDetailedWatercraft({type:'yacht',identifier:'NX-788'});
+  assert.notEqual(verts(g,'identifier-mark').length,verts(other,'identifier-mark').length,'marking changes actual strokes');
+  assert.throws(()=>generateDetailedWatercraft({type:'yacht',identifier:'bad!'}),RangeError);
+});
+
+test('boarding-to-helm-to-lower-room route has cut walls and a human-sized stairwell',()=>{
+  const g=generateDetailedWatercraft({type:'yacht',interior:'near'});
+  for(const z of [.85,1.2,2.0])for(const y of [-.23,0,.23]){
+    assert.equal(ray(g,['house-wall','house-glass'],[-1.7,z,-y],[-1.0,z,-y]).length,0,`aft door ${z},${y}`);
+    assert.equal(ray(g,['house-wall','house-glass'],[1.5,z,-y],[2.1,z,-y]).length,0,`forward companionway ${z},${y}`);
+  }
+  assert.ok(ray(g,['house-wall'],[-1.7,1.1,-.9],[-1,1.1,-.9]).length>0,'aft fixed wall flanks doorway');
+  assert.ok(ray(g,['house-wall'],[1.5,1.1,-.9],[2.1,1.1,-.9]).length>0,'forward fixed wall flanks doorway');
+  assert.equal(ray(g,['helm','helm-seat'],[-2.5,1.0,0],[1.4,1.0,0]).length,0,'center helm aisle');
+  for(const z of [1.2,1.5,1.8])assert.equal(ray(g,['foredeck'],[2.7,z,0],[2.7,-.2,0]).length,0,'open hatch above stairs');
+  const stairs=verts(g,'companion-stair'),steps=[...new Set(stairs.map(v=>v[1].toFixed(3)))].map(Number).sort((a,b)=>a-b);
+  assert.ok(steps.length>=8,'individual grounded treads');
+  const treadTops=steps.filter(z=>z>=-.53&&z<=.7);
+  assert.ok(treadTops.length>=7);
+  for(let i=1;i<treadTops.length;i++)assert.ok(treadTops[i]-treadTops[i-1]<=.19,'human-scale riser');
+  const landing=verts(g,'lower-sole');assert.ok(Math.min(...landing.map(v=>v[1]))<-.5);
+  assert.ok(Math.max(...verts(g,'foredeck').map(v=>v[1]))-Math.max(...landing.map(v=>v[1]))>1.8,'standing room below foredeck');
+  const bed=verts(g,'berth'),galley=verts(g,'galley');
+  assert.ok(Math.max(...bed.map(v=>v[0]))-Math.min(...bed.map(v=>v[0]))>=1.9,'adult-length berth');
+  assert.ok(Math.max(...galley.map(v=>v[1]))-Math.min(...landing.map(v=>v[1]))>=.8,'usable counter height');
+});
+
+test('furniture is deferred outside near/occupied views; structure survives every LOD',()=>{
+  const hidden=generateDetailedWatercraft({type:'yacht'}),near=generateDetailedWatercraft({type:'yacht',interior:'auto',cameraDistance:5});
+  const farCamera=generateDetailedWatercraft({type:'yacht',interior:'auto',cameraDistance:25});
+  for(const g of [hidden,farCamera])assert.equal(part(g,'berth').length+part(g,'galley').length,0);
+  assert.ok(part(near,'berth').length>0&&part(near,'galley').length>0);
+  assert.ok(meshes(near).some(m=>m.parent.name==='below-deck-interior'));
+  const lod=generateWatercraftLOD({type:'yacht',interior:'auto',inside:true});
+  assert.ok(part(lod.levels[0].object,'berth').length>0);
+  for(const {object:g} of lod.levels){for(const n of ['hull','foredeck','house-wall','roof','companion-stair','lower-sole'])assert.ok(part(g,n).length,n);}
+  for(const {object:g} of lod.levels.slice(1))assert.equal(part(g,'berth').length+part(g,'galley').length,0);
+  assert.ok(triangles(lod.levels[0].object)>triangles(lod.levels[1].object)&&triangles(lod.levels[1].object)>triangles(lod.levels[2].object));
+});
+
+test('minimum twelve-metre sliders keep stairs, cabin sole and berth inside the hull envelope',()=>{
+  for(const [length,beam,draft] of [[12,3.5,.75],[14.4,4.2,1.2],[16.5,5.5,1.8]]){
+    const g=generateDetailedWatercraft({type:'yacht',length,beam,draft,interior:'near'});
+    for(const n of ['companion-stair','lower-sole','berth','galley']){
+      const pts=verts(g,n);
+      assert.ok(pts.length&&pts.every(v=>v.every(Number.isFinite)),`${length} ${n} finite`);
+      assert.ok(Math.max(...pts.map(v=>v[0]))<length/2-.18,`${length} ${n} extends through bow`);
+    }
+    assert.ok(Math.min(...verts(g,'lower-sole').map(v=>v[1]))> -draft+.12,'dry floor above keel');
+  }
+});
+
+test('docs build mirrors yacht builder and demo exposes near/inside review without falsely claiming compliance',async()=>{
+  const src=readFileSync(new URL('../src/yacht.mjs',import.meta.url));
+  assert.deepEqual(readFileSync(new URL('../docs/src/yacht.mjs',import.meta.url)),src);
+  const demo=readFileSync(new URL('../docs/demo.mjs',import.meta.url),'utf8');
+  assert.match(demo,/yacht:\{\.\.\.SCENE_CATALOG\.yacht/);
+  assert.match(demo,/query\.get\('interior'\)/);
+  assert.match(demo,/view==='cabin'/);
+  assert.match(demo,/yacht\?\['12','3\.5','\.75'\]/,'minimum slider bounds support a full-size yacht');
+  assert.match(demo,/yacht\?\['20','5\.5','1\.8'\]/,'maximum slider bounds do not clamp the default');
+  assert.match(demo,/room\.name='below-deck-interior'/);
+  assert.match(demo,/interiorGroup\.visible=/);
+  const html=readFileSync(new URL('../docs/index.html',import.meta.url),'utf8');
+  assert.match(html,/data-craft="yacht"/);
+  assert.match(html,/data-view="cabin"/);
+  assert.ok((await import('../docs/src/yacht.mjs')).createYacht().components['companion-stair']);
+});

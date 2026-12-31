@@ -30,7 +30,7 @@ controls.enableDamping=true;controls.dampingFactor=.07;controls.autoRotate=true;
 controls.target.set(0,.5,0);controls.update();
 let current;
 const palette=Object.hasOwn(MARINE_PALETTES,query.get('palette'))?query.get('palette'):'classic';
-let view=['quarter','side','detail','entry','aft','deck'].includes(query.get('view'))?query.get('view'):'quarter';
+let view=['quarter','side','detail','entry','aft','deck','cabin'].includes(query.get('view'))?query.get('view'):'quarter';
 let craft='motorboat';
 const presets={
   canoe:{factory:o=>createSmallCraftScene('canoe',o),length:4.8,beam:.9,draft:.3,stations:12,title:'A canoe, shaped in code.',description:'Open fitted liner, two thwarts and a dry floor.',note:'Visual hull, not paddling or buoyancy simulation.'},
@@ -44,6 +44,7 @@ const presets={
   sailboat:{...SCENE_CATALOG.sailboat,title:'A sailboat with a working silhouette.',description:'A cockpit, fin keel, mast, boom, mainsail, jib and rigging.',note:'Sails do not trim or generate force.'},
   tourboat:{...SCENE_CATALOG.tourboat,title:'A covered sightseeing launch.',description:'A broad displacement hull with eight deck seats, forward glazed wheelhouse, arched shade, boarding gangway, rails and navigation lights.',note:'Detailed visual model; passenger loading, navigation and propulsion are not simulated.'},
   tugboat:{...SCENE_CATALOG.tugboat,title:'A harbor tug built to pull.',description:'A deep workboat hull carries a high wheelhouse, rubber fenders, towing winch and hawser, bitts, stack, rails and navigation lights.',note:'Tow gear and work surfaces are visual geometry; no thrust, towing or stability simulation.'},
+  yacht:{...SCENE_CATALOG.yacht,title:'A motor yacht with a lower cabin.',description:'A fourteen-metre hull with aft boarding, pilothouse, open companionway and seven steps down to an optionally furnished berth and galley.',note:'Illustrative lights and safety fittings; no certification, collision, buoyancy or driveable physics.'},
 };
 const sliders=['length','beam','draft'].map(id=>$('#'+id));
 function setView(next){
@@ -52,11 +53,12 @@ function setView(next){
   const center=bounds.getCenter(new THREE.Vector3());
   const size=bounds.getSize(new THREE.Vector3());
   const distance=Math.max(4.5,Math.max(size.x,size.y,size.z)*1.85);
-  const direction=(view==='aft'?new THREE.Vector3(-1,.2,.3):view==='deck'?new THREE.Vector3(-1,.25,.25):view==='entry'?craft==='pontoon'?new THREE.Vector3(0,.12,-1):new THREE.Vector3(-1,.12,0):view==='side'?new THREE.Vector3(.04,.28,1):craft==='tugboat'&&view==='detail'?new THREE.Vector3(.58,.45,-.67):new THREE.Vector3(.58,.45,.67)).normalize();
-  const target=view==='deck'?new THREE.Vector3(.5,.65,0):view==='entry'?new THREE.Vector3(craft==='tourboat'?Number($('#length').value)*.21:craft==='tugboat'?Number($('#length').value)*.05:0,craft==='pontoon'?.35:1.1,0):view==='detail'?(craft==='motorboat'?new THREE.Vector3(.45,.65,0):craft==='tugboat'?new THREE.Vector3(-size.x*.25,.8,0):center):center;
+  const direction=(view==='cabin'&&craft==='yacht'?new THREE.Vector3(-1,.38,.04):view==='aft'?new THREE.Vector3(-1,.2,.3):view==='deck'?new THREE.Vector3(-1,.25,.25):view==='entry'?craft==='pontoon'?new THREE.Vector3(0,.12,-1):new THREE.Vector3(-1,.12,0):view==='side'?new THREE.Vector3(.04,.28,1):craft==='tugboat'&&view==='detail'?new THREE.Vector3(.58,.45,-.67):new THREE.Vector3(.58,.45,.67)).normalize();
+  const target=view==='cabin'&&craft==='yacht'?new THREE.Vector3(5,.10,0):view==='deck'?craft==='yacht'?new THREE.Vector3(2.4,1.3,0):new THREE.Vector3(.5,.65,0):view==='entry'?new THREE.Vector3(craft==='yacht'?-1.4:craft==='tourboat'?Number($('#length').value)*.21:craft==='tugboat'?Number($('#length').value)*.05:0,craft==='pontoon'?.35:1.1,0):view==='detail'?(craft==='motorboat'?new THREE.Vector3(.45,.65,0):craft==='tugboat'?new THREE.Vector3(-size.x*.25,.8,0):center):center;
   controls.target.copy(target);
-  const reviewDistance=view==='entry'?2.4:view==='deck'?3.8:view==='aft'?Math.max(4.5,distance*.55):view==='detail'?Math.max(3.3,distance*(craft==='tugboat'?.35:.46)):distance;
+  const reviewDistance=view==='cabin'&&craft==='yacht'?1.55:view==='entry'?2.4:view==='deck'?craft==='yacht'?4.2:3.8:view==='aft'?Math.max(4.5,distance*.55):view==='detail'?Math.max(3.3,distance*(craft==='tugboat'?.35:.46)):distance;
   camera.position.copy(target).addScaledVector(direction,reviewDistance);
+  if(current.userData.interiorGroup)current.userData.interiorGroup.visible=craft==='yacht'&&(view==='cabin'||query.get('interior')==='near'&&view==='detail');
   controls.autoRotate=view==='quarter';
   $('#spin-state').textContent=controls.autoRotate?'ON':'OFF';
   $('#spin').innerHTML=controls.autoRotate?'Pause rotation <span>Ⅱ</span>':'Resume rotation <span>↻</span>';
@@ -66,10 +68,17 @@ function setView(next){
 function rebuild(){
   const [length,beam,draft]=sliders.map(input=>Number(input.value));
   water.position.y=['canoe','kayak','rowboat','jonboat'].includes(craft)?-Math.max(draft+.1,.55):-.02;
-  const raw=presets[craft].factory({length,beam,draft,stations:presets[craft].stations,outboards:motors});
+  const interior=craft==='yacht'&&(view==='cabin'||query.get('interior')==='near'&&view==='detail')?'near':'hidden';
+  const id=query.get('id');
+  const raw=presets[craft].factory({length,beam,draft,stations:presets[craft].stations,outboards:motors,...craft==='yacht'?{interior,identifier:/^[A-Z0-9-]{2,12}$/.test(id??'')?id:'AV-120'}:{}});
   const model=raw;
-  if(current){scene.remove(current);current.traverse(obj=>obj.geometry?.dispose());for(const m of new Set(current.children.map(obj=>obj.material))){for(const key of ['map','normalMap','roughnessMap'])m?.[key]?.dispose();m?.dispose();}}
+  if(current){scene.remove(current);const oldMaterials=new Set();current.traverse(obj=>{obj.geometry?.dispose();if(obj.material)oldMaterials.add(obj.material);});for(const m of oldMaterials){for(const key of ['map','normalMap','roughnessMap'])m?.[key]?.dispose();m?.dispose();}}
   current=toThreeWatercraft(model,{palette});
+  if(craft==='yacht'&&interior==='near'){
+    const room=new THREE.Group();room.name='below-deck-interior';
+    for(const m of [...current.children])if(raw.interiorComponents.includes(m.userData.component))room.add(m);
+    current.add(room);current.userData.interiorGroup=room;
+  }
   if(lighting==='night')for(const m of current.children)if(['portLens','starboardLens','whiteLens'].includes(m.material.name))m.material.emissiveIntensity=2;
   scene.add(current);
   $('#stations').textContent=presets[craft].stations;
@@ -81,21 +90,23 @@ function selectCraft(next){
   if(!Object.hasOwn(presets,next))return;
   craft=next;const config=presets[craft];
   sliders.forEach((input,i)=>{
-    const large=craft==='tourboat',workboat=craft==='tugboat';
-    input.min=(large?['7','2','.3']:workboat?['6','2.4','.45']:['3','.6','.15'])[i];
-    input.max=(large?['14','4','.8']:workboat?['12','4.2','1']:['6.5',(['motorboat','speedboat','sailboat','pontoon'].includes(craft)?'3':'1.8'),'.45'])[i];
+    const large=craft==='tourboat',workboat=craft==='tugboat',yacht=craft==='yacht';
+    input.min=(yacht?['12','3.5','.75']:large?['7','2','.3']:workboat?['6','2.4','.45']:['3','.6','.15'])[i];
+    input.max=(yacht?['20','5.5','1.8']:large?['14','4','.8']:workboat?['12','4.2','1']:['6.5',(['motorboat','speedboat','sailboat','pontoon'].includes(craft)?'3':'1.8'),'.45'])[i];
     input.value=config[['length','beam','draft'][i]];
   });
   $('#craft-title').textContent=config.title;$('#craft-description').textContent=config.description;$('#craft-note').textContent=config.note;
   $('#craft-number').textContent=String(Object.keys(presets).indexOf(craft)+1).padStart(2,'0');
   $('#craft-label').textContent=`/ ${craft.toUpperCase()}`;
   canvas.setAttribute('aria-label',`Interactive WebGL 3D ${craft} model`);
+  const cabinButton=document.querySelector('[data-view="cabin"]');if(cabinButton)cabinButton.hidden=craft!=='yacht';
+  if(craft!=='yacht'&&view==='cabin')view='quarter';
   for(const button of document.querySelectorAll('[data-craft]')){const active=button.dataset.craft===craft;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));}
   rebuild();
 }
 for(const input of sliders)input.addEventListener('input',rebuild);
 for(const button of document.querySelectorAll('[data-craft]'))button.addEventListener('click',()=>selectCraft(button.dataset.craft));
-for(const button of document.querySelectorAll('[data-view]'))button.addEventListener('click',()=>setView(button.dataset.view));
+for(const button of document.querySelectorAll('[data-view]'))button.addEventListener('click',()=>{const next=button.dataset.view;if(craft==='yacht'){view=next;rebuild();}else setView(next);});
 $('#craft-search').addEventListener('input',event=>{const term=event.target.value.trim().toLowerCase();for(const button of document.querySelectorAll('[data-craft]'))button.hidden=!button.textContent.toLowerCase().includes(term);});
 $('#spin').addEventListener('click',()=>{controls.autoRotate=!controls.autoRotate;$('#spin-state').textContent=controls.autoRotate?'ON':'OFF';$('#spin').innerHTML=controls.autoRotate?'Pause rotation <span>Ⅱ</span>':'Resume rotation <span>↻</span>';});
 canvas.addEventListener('pointerdown',()=>{controls.autoRotate=false;$('#spin-state').textContent='OFF';$('#spin').innerHTML='Resume rotation <span>↻</span>';});

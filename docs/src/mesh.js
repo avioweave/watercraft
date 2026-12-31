@@ -16,10 +16,12 @@ import { toThreeWatercraft, validateMarinePalette } from './three.mjs';
 const smallScenes=new Set(['canoe','kayak','rowboat','jonboat']);
 const smallDefaults={canoe:[4.8,.9,.3],kayak:[3.6,.62,.18],rowboat:[4.2,1.4,.32],jonboat:[4,1.5,.25]};
 const sceneType=value=>String(value??'canoe').toLowerCase().replace(/[\s_-]+/g,'');
-function sceneFor(type,input,stations){
+function sceneFor(type,input,stations,level='near'){
   if(Object.hasOwn(SCENE_CATALOG,type)) {
     const spec=SCENE_CATALOG[type];
-    return spec.factory({...input,length:input.length??spec.length,beam:input.beam??input.beamMax??spec.beam,draft:input.draft??input.depth??spec.draft,stations});
+    if(type==='yacht' && !['hidden','near','auto'].includes(input.interior??'hidden'))throw new RangeError('Unknown yacht interior visibility');
+    const visible=type==='yacht'&&level==='near'&&(input.inside===true||input.interior==='near'||input.interior==='auto'&&Number.isFinite(input.cameraDistance)&&input.cameraDistance<=8);
+    return spec.factory({...input,interior:type==='yacht'?(visible?'near':'hidden'):input.interior,length:input.length??spec.length,beam:input.beam??input.beamMax??spec.beam,draft:input.draft??input.depth??spec.draft,stations});
   }
   if(smallScenes.has(type)){
     const defaults=smallDefaults[type];
@@ -28,7 +30,7 @@ function sceneFor(type,input,stations){
   return null;
 }
 function sceneGroup(type,input,stations,level='near') {
-  const scene=sceneFor(type,input,stations);
+  const scene=sceneFor(type,input,stations,level);
   if(!scene)return null;
   // Preserve identity-bearing fittings at distance, but leave stitching and tiny rails out.
   if(level!=='near'){
@@ -36,6 +38,11 @@ function sceneGroup(type,input,stations,level='near') {
     scene.components=Object.fromEntries(Object.entries(scene.components).filter(([name])=>!omit.test(name)));
   }
   const group=toThreeWatercraft(scene,{palette:input.palette??'classic'});
+  if(type==='yacht' && scene.interiorComponents.some(name=>scene.components[name]?.length)){
+    const room=new THREE.Group();room.name='below-deck-interior';
+    for(const m of [...group.children])if(scene.interiorComponents.includes(m.userData.component))room.add(m);
+    group.add(room);
+  }
   group.name=`watercraft:${type}:${level}`;
   group.userData.spec={type,length:input.length??SCENE_CATALOG[type]?.length??smallDefaults[type]?.[0],seed:Number.isFinite(input.seed)?input.seed>>>0:1,palette:input.palette??'classic'};
   group.animate=(t,{drift=true}={})=>{

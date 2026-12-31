@@ -7,6 +7,7 @@ import {createJetSki} from './jetski.mjs';
 import {createSailboat} from './sailboat.mjs';
 import {createTourBoat} from './tourboat.mjs';
 import {createTugboat} from './tugboat.mjs';
+import {createYacht} from './yacht.mjs';
 export const SCENE_CATALOG=Object.freeze({
   motorboat:Object.freeze({factory:createMotorboat,length:6,beam:2.2,draft:.35,stations:16}),
   speedboat:Object.freeze({factory:createSpeedboat,length:6.2,beam:2.1,draft:.28,stations:20}),
@@ -15,4 +16,5 @@ export const SCENE_CATALOG=Object.freeze({
   sailboat:Object.freeze({factory:createSailboat,length:5.2,beam:1.7,draft:.3,stations:16}),
   tourboat:Object.freeze({factory:createTourBoat,length:11.4,beam:3.2,draft:.55,stations:24}),
   tugboat:Object.freeze({factory:createTugboat,length:8.8,beam:3.5,draft:.75,stations:20}),
+  yacht:Object.freeze({factory:createYacht,length:14.4,beam:4.2,draft:1.2,stations:28}),
 });
