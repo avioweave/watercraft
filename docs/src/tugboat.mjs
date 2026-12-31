@@ -85,8 +85,8 @@ export function createTugboat({length=8.8,beam=3.5,draft=.75,stations=20}={}) {
   // Side walkways and low working rails. The stern remains open for the tow gear.
   for(const side of [-1,1]){
     const y=side*half*.82,z=deckTop+.43;let previous;
-    for(const i of [2,5,8,11,14,17]){
-      const x=rings[Math.min(i,stations-2)][0][0],root=[x,y,deckTop],top=[x,y,z];
+    for(const i of [.1,.25,.4,.55,.7,.85].map(t=>Math.max(1,Math.round(t*stations))).filter((n,k,a)=>k===0||n!==a[k-1])){
+      const x=rings[i][0][0],root=[x,y,deckTop],top=[x,y,z];
       tube(root,top,.023,'metal','deck-rail');
       if(previous)tube(previous,top,.021,'metal','deck-rail');
       previous=top;

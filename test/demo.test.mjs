@@ -46,6 +46,7 @@ test('published docs demo uses a self-contained mirror of the real hull module',
   assert.match(html, /data-view="side"/);
   assert.match(html, /data-view="detail"/);
   assert.match(read('docs/demo.mjs'), /view==='entry'/);
+  assert.match(read('docs/demo.mjs'), /query\.get\('palette'\)/);
   assert.match(read('docs/demo.mjs'), /URLSearchParams/);
   assert.match(read('docs/demo.mjs'), /includes\(craft\)\?-Math\.max\(draft\+\.1,\.55\)/);
   assert.match(html, /data-craft="jetski"/);

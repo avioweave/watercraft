@@ -47,13 +47,14 @@ export const TYPE_ALIASES = {
 export function normalizeType(type) {
   if (!type) return null;
   const t = String(type).toLowerCase().replace(/[\s-]+/g, '_');
-  if (CATALOG[t]) return t;
-  if (TYPE_ALIASES[t]) return TYPE_ALIASES[t];
+  if (Object.hasOwn(CATALOG,t)) return t;
+  if (Object.hasOwn(TYPE_ALIASES,t)) return TYPE_ALIASES[t];
   return null;
 }
 
 export function resolveSpec(input = {}) {
-  const type = normalizeType(input.type) || 'canoe';
+  const type=input.type==null?'canoe':normalizeType(input.type);
+  if(!type)throw new RangeError('Unknown watercraft type');
   const base = CATALOG[type];
   const spec = {
     ...base,

@@ -7,6 +7,8 @@ await mkdir(fileURLToPath(target), { recursive: true });
 for (const name of ['canoe','kayak','rowboat','jonboat','small-craft-scene','scene','motorboat','speedboat','pontoon','jetski','sailboat','tourboat','tugboat','scene-catalog','three','textures']) {
   await copyFile(fileURLToPath(new URL(`src/${name}.mjs`, root)), fileURLToPath(new URL(`${name}.mjs`, target)));
 }
+for(const name of ['mesh','catalog','hull','material','accessories','behavior','rng'])
+  await copyFile(fileURLToPath(new URL(`src/${name}.js`,root)),fileURLToPath(new URL(`${name}.js`,target)));
 await copyFile(fileURLToPath(new URL('src/index.js',root)),fileURLToPath(new URL('index.js',target)));
 const vendor = new URL('../docs/vendor/', import.meta.url);
 await mkdir(fileURLToPath(new URL('addons/controls/',vendor)),{recursive:true});

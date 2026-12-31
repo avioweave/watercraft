@@ -54,6 +54,19 @@ The parallel catalog API (`src/index.js`) also offers five baseline scene labels
 
 All return `vertices`, `triangles`, and port/starboard `gunwales`; the kayak also returns `cockpit` edge indices, and the rowboat returns `seats` index pairs. The demo lets you switch types and adjust hull dimensions. This remains visual geometry, not water physics. Equipment and behavior remain future work.
 
+## Unified Three.js scene and LOD API
+
+```js
+import { generateWatercraft, generateDetailedWatercraft, generateWatercraftLOD, MARINE_PALETTES } from './src/index.js';
+const boat = generateDetailedWatercraft({ type: 'tourboat', palette: 'harbor' });
+const lod = generateWatercraftLOD({ type: 'jetski', palette: 'sunset' });
+scene.add(lod); // THREE.LOD: near 0 m, mid 15 m, far 45 m
+```
+
+`generateDetailedWatercraft` renders all eleven workbench types with their complete source scenes. `generateWatercraft` accepts all seven detailed `SCENE_CATALOG` keys plus the four displayed small-craft keys (`canoe`, `kayak`, `rowboat`, `jonboat`). The original five `CATALOG` keys and accessory/animation behavior remain available; `canoe` and `rowboat` retain their legacy direct-builder behavior, while `generateDetailedWatercraft` and the LOD API render their fitted scene versions. `kayak_sitin`, `kayak_sitontop`, and `johnboat` remain legacy aliases/keys. An explicit unknown type throws `RangeError` instead of silently becoming a canoe; omitting type still defaults to canoe.
+
+Every displayed craft's LOD levels are recognizable `THREE.Group` scenes, not a distant box. Station counts decrease from near to far; mid and far omit progressively smaller fittings. `classic`, `harbor`, and `sunset` tint the sampled gelcoat/deck/upholstery color maps while retaining generated normal and roughness maps. The source-space scene factory and `toThreeWatercraft(scene,{palette})` remain independently usable. The Pages workbench supports `?craft=tourboat&view=entry&palette=harbor` for an aft eye-height review; the camera is a review position, not a collision-enabled first-person controller. Models have no buoyancy, locomotion, collision response or equipment-compliance certification.
+
 ## Working scenes and requested craft
 
 The new `createMotorboat` scene returns the existing `vertices`, `triangles`, and `gunwales` plus `faceMaterials`, named `materials` (color, roughness, finish, optional opacity), and `components` mapping semantic fittings to face indices. Coordinates are metres; +X is bow, +Y starboard, +Z up. The pilothouse motorboat has a station-lofted chine, inset deck, attached seats and helm, glazing connected to a cabin and roof, rails and a stylized outboard.

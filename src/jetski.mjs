@@ -7,6 +7,7 @@ export function createJetSki({length=3.2,beam=1.15,draft=.2,stations=16}={}) {
     ...marineMaterials,
     pwcGrip:{color:'#34494c',roughness:.93,finish:'nonslip footboard'},
     pwcSeat:{color:'#30434a',roughness:.83,finish:'marine vinyl saddle'},
+    safetyRed:{color:'#dd5149',roughness:.66,finish:'illustrative engine-cutoff lanyard'},
   });
   const half=beam/2, rings=[];
   for(let i=0;i<=stations;i++) {
@@ -60,6 +61,9 @@ export function createJetSki({length=3.2,beam=1.15,draft=.2,stations=16}={}) {
   tube([consoleX+.04,0,.56],[consoleX+.04,0,.67],.021,'metal','handlebar');
   tube([consoleX+.04,-half*.41,.67],[consoleX+.04,half*.41,.67],.026,'metal','handlebar');
   for(const side of [-1,1]) tube([consoleX+.04,side*half*.32,.67],[consoleX+.04,side*half*.44,.67],.037,'shadow','grip');
+  // Type-specific illustrative lanyard; not a certification of its operation.
+  tube([consoleX+.04,-half*.15,.61],[consoleX-.09,-half*.22,.49],.009,'safetyRed','safety-lanyard');
+  tube([consoleX-.09,-half*.22,.49],[length*.015,-half*.20,.40],.009,'safetyRed','safety-lanyard');
   box([stern-.11,-half*.12,-draft*.6],[stern+.08,half*.12,-draft*.3],'metal','jet-nozzle');
   for(let i=0;i<=stations;i++) for(const [key,j] of [['port',0],['starboard',4]]) {
     scene.gunwales[key].push(scene.vertices.length);scene.vertices.push([...rings[i][j]]);

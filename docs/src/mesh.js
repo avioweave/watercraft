@@ -9,6 +9,48 @@ import {
   buildCockpitCoaming, buildSeatPad, buildMotor,
 } from './accessories.js';
 import { driftOffset, paddleStrokeAngle, canoeStrokeAngle, oarStrokeAngle } from './behavior.js';
+import { SCENE_CATALOG } from './scene-catalog.mjs';
+import { createSmallCraftScene } from './small-craft-scene.mjs';
+import { toThreeWatercraft, validateMarinePalette } from './three.mjs';
+
+const smallScenes=new Set(['canoe','kayak','rowboat','jonboat']);
+const smallDefaults={canoe:[4.8,.9,.3],kayak:[3.6,.62,.18],rowboat:[4.2,1.4,.32],jonboat:[4,1.5,.25]};
+const sceneType=value=>String(value??'canoe').toLowerCase().replace(/[\s_-]+/g,'');
+function sceneFor(type,input,stations){
+  if(Object.hasOwn(SCENE_CATALOG,type)) {
+    const spec=SCENE_CATALOG[type];
+    return spec.factory({length:input.length??spec.length,beam:input.beam??input.beamMax??spec.beam,draft:input.draft??input.depth??spec.draft,stations});
+  }
+  if(smallScenes.has(type)){
+    const defaults=smallDefaults[type];
+    return createSmallCraftScene(type,{length:input.length??defaults[0],beam:input.beam??input.beamMax??defaults[1],draft:input.draft??input.depth??defaults[2],stations});
+  }
+  return null;
+}
+function sceneGroup(type,input,stations,level='near') {
+  const scene=sceneFor(type,input,stations);
+  if(!scene)return null;
+  // Preserve identity-bearing fittings at distance, but leave stitching and tiny rails out.
+  if(level!=='near'){
+    const omit=level==='far'?/(?:seam|frame|rail|oarlock|instrument|dashboard|grip|rigging|rope|coaming|gunwale|navigation-light|nav-light|seat-armrest|fairlead|fender-hanger)/:/(?:seam|roof-seam|oarlock|gunwale)/;
+    scene.components=Object.fromEntries(Object.entries(scene.components).filter(([name])=>!omit.test(name)));
+  }
+  const group=toThreeWatercraft(scene,{palette:input.palette??'classic'});
+  group.name=`watercraft:${type}:${level}`;
+  group.userData.spec={type,length:input.length??SCENE_CATALOG[type]?.length??smallDefaults[type]?.[0],seed:Number.isFinite(input.seed)?input.seed>>>0:1,palette:input.palette??'classic'};
+  group.animate=(t,{drift=true}={})=>{
+    if(drift){const d=driftOffset(t,group.userData.spec.seed);group.position.set(d.x,d.y,d.z);group.rotation.set(d.rotX,d.rotY,d.rotZ);}
+  };
+  return group;
+}
+
+/** Appearance-complete scene for every workbench type; legacy builder stays compatible. */
+export function generateDetailedWatercraft(input={}) {
+  validateMarinePalette(input.palette??'classic');
+  const type=sceneType(input.type);
+  if(!Object.hasOwn(SCENE_CATALOG,type)&&!smallScenes.has(type))throw new RangeError('Unknown detailed watercraft type');
+  return sceneGroup(type,input,Math.max(12,input.stations??SCENE_CATALOG[type]?.stations??{canoe:12,kayak:16,rowboat:12,jonboat:12}[type]));
+}
 
 export function toHullGeometry(hullData) {
   const g = new THREE.BufferGeometry();
@@ -54,6 +96,10 @@ function addOarsFor(spec, group, seatX, halfBeam) {
  *   group.animate(t)           -- advances drift + stroke animation hooks to time t (seconds)
  */
 export function generateWatercraft(input = {}) {
+  validateMarinePalette(input.palette??'classic');
+  const type=sceneType(input.type);
+  if(Object.hasOwn(SCENE_CATALOG,type)||type==='kayak'||type==='jonboat')
+    return sceneGroup(type,input,Math.max(12,input.stations??SCENE_CATALOG[type]?.stations??16));
   const spec = resolveSpec(input);
   const hullData = buildHull(spec);
   const hullMesh = new THREE.Mesh(toHullGeometry(hullData), getHullMaterial(spec.hullColor));
@@ -140,21 +186,28 @@ export function generateWatercraft(input = {}) {
   return group;
 }
 
-/** A simple three-level LOD: full hull / half-segment hull / a flat billboard-ish low box. */
+/** Three recognizable scene levels. Coarse levels retain each craft's characteristic fittings. */
 export function generateWatercraftLOD(input = {}) {
+  validateMarinePalette(input.palette??'classic');
+  const type=sceneType(input.type);
   const lod = new THREE.LOD();
-  const near = generateWatercraft({ ...input, segmentsLength: 28 });
-  const mid = generateWatercraft({ ...input, segmentsLength: 10 });
-  const spec = resolveSpec(input);
-  const far = new THREE.Mesh(
-    new THREE.BoxGeometry(spec.length, spec.depth, spec.beamMax),
-    getHullMaterial(spec.hullColor),
-  );
-  far.position.y = spec.depth / 2;
+  let near,mid,far;
+  if(Object.hasOwn(SCENE_CATALOG,type)||smallScenes.has(type)){
+    const stations=Math.max(12,input.stations??SCENE_CATALOG[type]?.stations??{canoe:12,kayak:16,rowboat:12,jonboat:12}[type]);
+    near=sceneGroup(type,input,stations);
+    mid=sceneGroup(type,input,Math.max(10,Math.floor(stations*.68)),'mid');
+    far=sceneGroup(type,input,8,'far');
+  } else {
+    // Historical five-key catalog remains available, without a box impostor at distance.
+    resolveSpec(input);
+    near=generateWatercraft({...input,segmentsLength:28});
+    mid=generateWatercraft({...input,segmentsLength:14});
+    far=generateWatercraft({...input,segmentsLength:8});
+  }
   lod.addLevel(near, 0);
   lod.addLevel(mid, 15);
   lod.addLevel(far, 45);
-  lod.userData.spec = spec;
+  lod.userData.spec = near.userData.spec;
   return lod;
 }
 

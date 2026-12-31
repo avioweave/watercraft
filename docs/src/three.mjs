@@ -1,8 +1,19 @@
 import * as THREE from 'three';
 import { createMarineMaps } from './textures.mjs';
 
+export const MARINE_PALETTES=Object.freeze({
+  classic:Object.freeze({gelcoat:'#ffffff',deck:'#ffffff',upholstery:'#ffffff'}),
+  harbor:Object.freeze({gelcoat:'#a7d2df',deck:'#d4e1dc',upholstery:'#b8d2db'}),
+  sunset:Object.freeze({gelcoat:'#ffcf9e',deck:'#f4dfc0',upholstery:'#edc3a8'}),
+});
+export function validateMarinePalette(name='classic') {
+  if(!Object.hasOwn(MARINE_PALETTES,name))throw new RangeError('Unknown marine palette');
+  return name;
+}
+
 /** Convert the dependency-free scene to actual Three.js meshes. Source +Z maps to Three +Y. */
-export function toThreeWatercraft(scene) {
+export function toThreeWatercraft(scene,{palette='classic'}={}) {
+  validateMarinePalette(palette);
   if(!scene?.vertices||!scene?.triangles||!scene?.components||!scene?.materials||scene.triangles.length!==scene.faceMaterials?.length) throw new RangeError('Invalid watercraft scene');
   const group=new THREE.Group();
   group.name='watercraft';
@@ -27,7 +38,7 @@ export function toThreeWatercraft(scene) {
       let material=materialCache.get(key);
       if(!material) {
         const maps=createMarineMaps(key);
-        material=new THREE.MeshStandardMaterial({color:maps?'#ffffff':desc.color,roughness:desc.roughness,metalness:key==='metal'?.67:.03,opacity:desc.opacity??1,transparent:(desc.opacity??1)<1,side:THREE.DoubleSide,depthWrite:(desc.opacity??1)>=1,...maps});
+        material=new THREE.MeshStandardMaterial({color:maps?MARINE_PALETTES[palette][key]??'#ffffff':desc.color,roughness:desc.roughness,metalness:key==='metal'?.67:.03,opacity:desc.opacity??1,transparent:(desc.opacity??1)<1,side:THREE.DoubleSide,depthWrite:(desc.opacity??1)>=1,...maps});
         material.name=key;
         material.userData.finish=desc.finish;
         materialCache.set(key,material);

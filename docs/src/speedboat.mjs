@@ -90,7 +90,7 @@ export function createSpeedboat({length=6.2,beam=2.1,draft=.28,stations=20}={}) 
   // Low grab rails follow the cockpit coaming and end in its actual gunwale.
   for(const side of [-1,1]) {
     let previous;
-    for(const i of [3,7,11]) {
+    for(const i of [.15,.35,.55].map(t=>Math.max(1,Math.round(stations*t)))) {
       const root=rings[i][side<0?0:6],top=[root[0],root[1],root[2]+.18];
       tube(root,top,.018,'metal','grab-rail');
       if(previous)tube(previous,top,.018,'metal','grab-rail');

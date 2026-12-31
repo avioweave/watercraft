@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createSmallCraftScene } from './src/small-craft-scene.mjs';
 import { SCENE_CATALOG } from './src/scene-catalog.mjs';
-import { toThreeWatercraft } from './src/three.mjs';
+import { toThreeWatercraft, MARINE_PALETTES } from './src/three.mjs';
 
 const $ = selector => document.querySelector(selector);
 const canvas = $('#scene');
@@ -27,6 +27,7 @@ controls.enableDamping=true;controls.dampingFactor=.07;controls.autoRotate=true;
 controls.target.set(0,.5,0);controls.update();
 let current;
 const query=new URLSearchParams(location.search);
+const palette=Object.hasOwn(MARINE_PALETTES,query.get('palette'))?query.get('palette'):'classic';
 let view=['quarter','side','detail','entry'].includes(query.get('view'))?query.get('view'):'quarter';
 let craft='motorboat';
 const presets={
@@ -66,7 +67,7 @@ function rebuild(){
   const raw=presets[craft].factory({length,beam,draft,stations:presets[craft].stations});
   const model=raw;
   if(current){scene.remove(current);current.traverse(obj=>obj.geometry?.dispose());for(const m of new Set(current.children.map(obj=>obj.material))){for(const key of ['map','normalMap','roughnessMap'])m?.[key]?.dispose();m?.dispose();}}
-  current=toThreeWatercraft(model);scene.add(current);
+  current=toThreeWatercraft(model,{palette});scene.add(current);
   $('#stations').textContent=presets[craft].stations;
   $('#faces').textContent=raw.triangles.length;
   ['length','beam','draft'].forEach((key,i)=>$('#'+key+'-value').value=`${Number(sliders[i].value).toFixed(i===0?1:2)} m`);

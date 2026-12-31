@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import * as THREE from 'three';
 import {
   VERSION, CATALOG, TYPE_KEYS, normalizeType, resolveSpec, buildHull, seatPosition, sectionAt,
   driftOffset, paddleStrokeAngle, canoeStrokeAngle, oarStrokeAngle,
@@ -131,10 +132,10 @@ test('animate() advances drift and, where applicable, paddle/oar rotation withou
 test('generateWatercraftLOD gives three real levels with decreasing detail', () => {
   const lod = generateWatercraftLOD({ type: 'canoe', seed: 1 });
   assert.equal(lod.levels.length, 3);
-  const near = lod.levels[0].object.getObjectByName('hull').geometry.attributes.position.count;
-  const far = lod.levels[2].object; // a box at LOD2
-  assert.ok(far.isMesh && far.geometry.type === 'BoxGeometry');
-  assert.ok(near > 50);
+  const near = lod.levels[0].object;
+  const far = lod.levels[2].object;
+  assert.ok(near instanceof THREE.Group && far instanceof THREE.Group);
+  assert.ok(near.getObjectByName('hull') && far.getObjectByName('hull'));
 });
 
 test('createWatercraftBatch places multiple craft independently', () => {

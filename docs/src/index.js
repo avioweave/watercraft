@@ -6,6 +6,7 @@ export const VERSION = '0.1.0';
 export { CATALOG, TYPE_KEYS, TYPE_ALIASES, normalizeType, resolveSpec, CROSS_SECTIONS } from './catalog.js';
 export { SCENE_CATALOG } from './scene-catalog.mjs';
 export { createSmallCraftScene } from './small-craft-scene.mjs';
+export { toThreeWatercraft, MARINE_PALETTES } from './three.mjs';
 export { createTourBoat } from './tourboat.mjs';
 export { createTugboat } from './tugboat.mjs';
 export { buildHull, seatPosition, sectionAt } from './hull.js';
@@ -13,7 +14,7 @@ export { driftOffset, paddleStrokeAngle, canoeStrokeAngle, oarStrokeAngle } from
 export { makeRng, mixSeed, hashString } from './rng.js';
 
 // three.js-dependent exports (require the `three` peer dependency to be resolvable).
-export { generateWatercraft, generateWatercraftLOD, createWatercraftBatch, toHullGeometry } from './mesh.js';
+export { generateWatercraft, generateDetailedWatercraft, generateWatercraftLOD, createWatercraftBatch, toHullGeometry } from './mesh.js';
 export { getHullMaterial, getWaterMaterial } from './material.js';
 export {
   buildCanoePaddle, buildKayakPaddle, buildOar, buildLifeJacket, buildThwart,
