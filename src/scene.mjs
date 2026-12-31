@@ -29,8 +29,10 @@ export function createScene(materials = marineMaterials) {
   function tube(a,b,r,material,name) {
     const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],len=Math.hypot(dx,dy,dz);
     if (!(len>0 && Number.isFinite(r) && r>0)) throw new RangeError('Invalid tube');
-    const u=[-dy/Math.hypot(dx,dy||1e-9),dx/Math.hypot(dx,dy||1e-9),0];
-    const v=[(dy*u[0]-dx*u[1])*dz/len, (dx*u[0]+dy*u[1])*dz/len, Math.hypot(dx,dy)/len];
+    const d=[dx/len,dy/len,dz/len],helper=Math.abs(d[2])>.9?[1,0,0]:[0,0,1];
+    const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+    const raw=cross(d,helper),mag=Math.hypot(...raw);
+    const u=raw.map(n=>n/mag),v=cross(d,u);
     const ring=(p,i)=>p.map((n,k)=>n+r*(u[k]*Math.cos(i*Math.PI/4)+v[k]*Math.sin(i*Math.PI/4)));
     for(let i=0;i<8;i++) quad(ring(a,i),ring(b,i),ring(b,(i+1)%8),ring(a,(i+1)%8),material,name);
   }

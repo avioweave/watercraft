@@ -8,7 +8,7 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
   <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
-  <style>#craft-search{width:100%;padding:9px 12px;border:1px solid #5b8791;background:#102d3e;color:#e7f0ef;border-radius:4px;margin:7px 0 12px}.craft-picker [hidden]{display:none!important}</style>
+  <style>#craft-search{width:100%;padding:9px 12px;border:1px solid #5b8791;background:#102d3e;color:#e7f0ef;border-radius:4px;margin:7px 0 12px}.craft-picker [hidden]{display:none!important}.view-picker{display:flex;gap:6px;margin:10px 0 18px}.view-picker button{flex:1;padding:7px 3px;color:#b9d5d5;border:1px solid #5b8791;background:#173748;cursor:pointer;font-size:11px}.view-picker button.active{color:#092d38;background:#8bd7c5}</style>
 </head>
 <body>
   <header class="site-head"><a class="brand" href="https://avioweave.github.io/">◈ AVIOWEAVE</a><span>WATERCRAFT / HULL STUDIES</span></header>
@@ -19,6 +19,7 @@
       <aside class="controls"><div class="panel-head"><span>HULL PARAMETERS</span><span>LIVE</span></div>
         <label for="craft-search">Find craft</label><input id="craft-search" type="search" placeholder="Search craft…" autocomplete="off">
         <div class="craft-picker" role="group" aria-label="Choose a boat type"><button type="button" data-craft="canoe" class="active" aria-pressed="true">Canoe</button><button type="button" data-craft="kayak" aria-pressed="false">Kayak</button><button type="button" data-craft="rowboat" aria-pressed="false">Rowboat</button><button type="button" data-craft="jonboat" aria-pressed="false">Jonboat</button><button type="button" data-craft="motorboat" aria-pressed="false">Motorboat</button><button type="button" data-craft="jetski" aria-pressed="false">Jet ski</button><button type="button" data-craft="sailboat" aria-pressed="false">Sailboat</button></div>
+        <div class="view-picker" role="group" aria-label="Camera view"><button type="button" data-view="quarter" class="active" aria-pressed="true">Quarter</button><button type="button" data-view="side" aria-pressed="false">Side</button><button type="button" data-view="detail" aria-pressed="false">Detail</button></div>
         <label for="length">Length <output id="length-value">4.8 m</output></label><input id="length" type="range" min="3.0" max="6.5" step="0.1" value="4.8">
         <label for="beam">Beam <output id="beam-value">0.90 m</output></label><input id="beam" type="range" min="0.6" max="1.8" step="0.01" value="0.9">
         <label for="draft">Draft <output id="draft-value">0.30 m</output></label><input id="draft" type="range" min="0.15" max="0.45" step="0.01" value="0.3">
@@ -29,6 +30,6 @@
     </div>
     <footer><span>PROCEDURAL MESHES · THREE.JS WEBGL · NO WATER PHYSICS</span><a href="https://github.com/avioweave/watercraft">VIEW SOURCE ↗</a></footer>
   </main>
-  <script type="module" src="./demo.mjs?v=webgl-fit"></script>
+  <script type="module" src="./demo.mjs?v=webgl-polish"></script>
 </body>
 </html>

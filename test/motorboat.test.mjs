@@ -38,6 +38,27 @@ test('motorboat scene has material-fed, attached visible fittings and a sculpted
   assert.ok(scene.gunwales.port.length > 5);
 });
 
+test('pilothouse polish has pane divisions, roof seam, contoured seats and helm wheel',()=>{
+  const s=createMotorboat();
+  for(const name of ['window-frame','roof-seam','dashboard','helm-wheel','seat-seam','seat-armrest']) assert.ok(s.components[name]?.length>0,name);
+  assert.ok(s.components.windshield.length>=16,'separate panes instead of one glass slab');
+  assert.ok(s.components['port-seat'].length>80,'contoured seat, not only boxes');
+  const part=name=>s.components[name].flatMap(i=>s.triangles[i].map(j=>s.vertices[j]));
+  const roof=part('roof'),seam=part('roof-seam'),deck=part('deck'),wheel=part('helm-wheel');
+  const max=(p,k)=>Math.max(...p.map(v=>v[k])),min=(p,k)=>Math.min(...p.map(v=>v[k]));
+  assert.ok(min(seam,2)>=min(roof,2)-.03 && max(seam,2)<=max(roof,2)+.03,'roof seam hugs roof');
+  const dashboard=part('dashboard');
+  assert.ok(max(wheel,0)>=min(dashboard,0),'steering column reaches dashboard');
+  assert.ok(min(wheel,2)>min(deck,2) && max(wheel,2)<max(roof,2),'wheel between deck and roof');
+  for(const i of s.components['bow-rail']) {
+    const [a,b,c]=s.triangles[i].map(j=>s.vertices[j]);
+    const u=b.map((v,k)=>v-a[k]),v=c.map((n,k)=>n-a[k]);
+    const area=Math.hypot(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]);
+    assert.ok(area>1e-8,'rail tubes have real surface area');
+  }
+  assert.ok(part('seat-seam').every(v=>v.every(Number.isFinite)));
+});
+
 test('motorboat finite across slider extremes and invalid inputs rejected', () => {
   for (const length of [3,6.5]) for (const beam of [0.6,1.8]) for (const draft of [0.15,0.45]) {
     const scene = createMotorboat({length,beam,draft});

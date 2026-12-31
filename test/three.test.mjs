@@ -30,6 +30,24 @@ test('Three adapter creates a fitted Group with real lit material meshes',()=>{
   assert.ok(hullBox.min.y<0 && hullBox.max.z>1);
 });
 
+test('procedural marine materials are sampled on UV-mapped geometry',()=>{
+  const group=toThreeWatercraft(createMotorboat());
+  for(const key of ['gelcoat','deck','upholstery']) {
+    const mesh=group.children.find(c=>c.material.name===key);
+    assert.ok(mesh,key);
+    assert.ok(mesh.material.map instanceof THREE.DataTexture,key+' color map');
+    assert.ok(mesh.material.normalMap instanceof THREE.DataTexture,key+' normal map');
+    assert.ok(mesh.material.roughnessMap instanceof THREE.DataTexture,key+' roughness map');
+    assert.equal(mesh.geometry.getAttribute('uv').count,mesh.geometry.getAttribute('position').count);
+    assert.ok(mesh.geometry.getAttribute('uv').array.every(Number.isFinite));
+    const pixels=mesh.material.map.image.data;
+    assert.ok(new Set(pixels.filter((_,i)=>i%4===0)).size>4,key+' varied texels');
+  }
+  const a=group.children.find(c=>c.material.name==='deck').material.map.image.data;
+  const b=toThreeWatercraft(createMotorboat()).children.find(c=>c.material.name==='deck').material.map.image.data;
+  assert.deepEqual(a,b,'maps are reproducible');
+});
+
 test('Three adapter works for jet ski and sailboat using independent scenes',()=>{
   for(const factory of [createJetSki,createSailboat]) {
     const group=toThreeWatercraft(factory());
