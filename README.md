@@ -13,6 +13,29 @@ https://github.com/avioweave and https://avioweave.github.io/
 county (Warren County, Virginia), which has real rivers (the Shenandoah's North and South Forks) that
 this repo's small craft are meant to populate.
 
+## First working slice: canoe hull
+
+`src/canoe.mjs` exports a dependency-free mesh generator. It returns vertex triples
+`[x, y, z]`, triangle index triples, and ordered port/starboard gunwale indices.
+X runs bow-to-stern, Y spans the beam, and Z is positive upward from the waterline.
+The five-point cross sections form an **open-top** hull; dimensions are in metres.
+
+```js
+import { createCanoeHull } from './src/canoe.mjs';
+const { vertices, triangles, gunwales } = createCanoeHull({
+  length: 4.8, beam: 0.9, draft: 0.3, stations: 12,
+});
+```
+
+[Try the live canoe workbench](https://avioweave.github.io/watercraft/) to adjust
+length, beam, and draft or drag to rotate. The `docs/` demo uses a checked-in mirror
+of the source module because Pages publishes only that directory. Run `npm run build`
+after source/icon changes, then `npm test` (Node's built-in test runner) before
+committing. No package install or external rendering engine is needed.
+
+This is visual geometry, **not** a buoyancy, water-current, or paddling simulation.
+Kayaks, rowboats, equipment and behavior from the vision below remain future work.
+
 ## Vision
 
 Lewis's own wishlist (Dec 2026): *"We are also going to need a repo for watercraft, automobiles, parks

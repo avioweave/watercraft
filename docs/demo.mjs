@@ -1,0 +1,121 @@
+import { createCanoeHull } from './src/canoe.mjs';
+
+const canvas = document.querySelector('#scene');
+const ctx = canvas.getContext('2d');
+const sliders = ['length', 'beam', 'draft'].map((id) => document.querySelector(`#${id}`));
+const spinButton = document.querySelector('#spin');
+let yaw = 0.62;
+let spinning = true;
+let hull;
+let lastFrame = 0;
+
+function rebuild() {
+  const [length, beam, draft] = sliders.map((input) => Number(input.value));
+  hull = createCanoeHull({ length, beam, draft });
+  document.querySelector('#length-value').value = `${length.toFixed(1)} m`;
+  document.querySelector('#beam-value').value = `${beam.toFixed(2)} m`;
+  document.querySelector('#draft-value').value = `${draft.toFixed(2)} m`;
+  document.querySelector('#faces').textContent = hull.triangles.length;
+}
+
+function resize() {
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+}
+
+function draw(time) {
+  const dt = Math.min(50, time - (lastFrame || time));
+  lastFrame = time;
+  if (spinning) yaw += dt * 0.00023;
+  const w = canvas.clientWidth;
+  const h = canvas.clientHeight;
+  ctx.clearRect(0, 0, w, h);
+  const cx = w * 0.5;
+  const cy = h * 0.52;
+  const scale = Math.min(w / 6.9, h / 2.6);
+  const camera = hull.vertices.map(([x, y, z]) => {
+    const rx = x * Math.cos(yaw) - y * Math.sin(yaw);
+    const ry = x * Math.sin(yaw) + y * Math.cos(yaw);
+    return [cx + rx * scale, cy + (ry * 0.53 - z * 0.85) * scale, ry * 0.85 + z * 0.53];
+  });
+  ctx.strokeStyle = '#9ed2d41b';
+  ctx.lineWidth = 1;
+  for (let i = 1; i <= 5; i++) {
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + i * 5, scale * (2.6 + i * 0.24), scale * (0.52 + i * 0.13), 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  const faces = hull.triangles.map((indices) => ({
+    indices,
+    depth: indices.reduce((sum, index) => sum + camera[index][2], 0) / 3,
+    z: indices.reduce((sum, index) => sum + hull.vertices[index][2], 0) / 3,
+  })).sort((a, b) => a.depth - b.depth);
+  ctx.save();
+  ctx.shadowColor = '#02131acc';
+  ctx.shadowBlur = 24;
+  ctx.shadowOffsetY = 19;
+  for (const face of faces) {
+    ctx.beginPath();
+    const [first, ...rest] = face.indices;
+    ctx.moveTo(camera[first][0], camera[first][1]);
+    for (const index of rest) ctx.lineTo(camera[index][0], camera[index][1]);
+    ctx.closePath();
+    ctx.fillStyle = face.z < -0.13 ? '#185365' : face.depth > 0 ? '#3c94a2' : '#287889';
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = '#0c435377';
+    ctx.lineWidth = 0.7;
+    ctx.stroke();
+  }
+  ctx.restore();
+  for (const [side, indices] of Object.entries(hull.gunwales)) {
+    ctx.beginPath();
+    indices.forEach((index, i) => i ? ctx.lineTo(camera[index][0], camera[index][1]) : ctx.moveTo(camera[index][0], camera[index][1]));
+    ctx.strokeStyle = side === 'port' ? '#b9e3d5' : '#82c9bd';
+    ctx.lineWidth = 4;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+  }
+  for (const ring of [3, 7]) {
+    const a = camera[2 + ring * 5];
+    const b = camera[6 + ring * 5];
+    ctx.beginPath();
+    ctx.moveTo(a[0], a[1]);
+    ctx.lineTo(b[0], b[1]);
+    ctx.strokeStyle = '#c9b994';
+    ctx.lineWidth = 8;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+  }
+  requestAnimationFrame(draw);
+}
+
+for (const input of sliders) input.addEventListener('input', rebuild);
+spinButton.addEventListener('click', () => {
+  spinning = !spinning;
+  spinButton.innerHTML = spinning ? 'Pause rotation <span>Ⅱ</span>' : 'Resume rotation <span>↻</span>';
+  document.querySelector('#spin-state').textContent = spinning ? 'ON' : 'OFF';
+});
+let previousX;
+canvas.addEventListener('pointerdown', (event) => {
+  previousX = event.clientX;
+  spinning = false;
+  spinButton.innerHTML = 'Resume rotation <span>↻</span>';
+  document.querySelector('#spin-state').textContent = 'OFF';
+  canvas.setPointerCapture(event.pointerId);
+});
+canvas.addEventListener('pointermove', (event) => {
+  if (previousX === undefined) return;
+  yaw += (event.clientX - previousX) * 0.008;
+  previousX = event.clientX;
+});
+canvas.addEventListener('pointerup', () => { previousX = undefined; });
+canvas.addEventListener('pointercancel', () => { previousX = undefined; });
+new ResizeObserver(resize).observe(canvas);
+rebuild();
+resize();
+requestAnimationFrame(draw);
