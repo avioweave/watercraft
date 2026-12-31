@@ -13,6 +13,7 @@ import { SCENE_CATALOG } from './scene-catalog.mjs';
 import { createSmallCraftScene } from './small-craft-scene.mjs';
 import { toThreeWatercraft, validateMarinePalette } from './three.mjs';
 import {isYachtInteriorVisible} from './yacht.mjs';
+import {isHouseboatInteriorVisible} from './houseboat.mjs';
 
 const smallScenes=new Set(['canoe','kayak','rowboat','jonboat']);
 const smallDefaults={canoe:[4.8,.9,.3],kayak:[3.6,.62,.18],rowboat:[4.2,1.4,.32],jonboat:[4,1.5,.25]};
@@ -20,10 +21,10 @@ const sceneType=value=>String(value??'canoe').toLowerCase().replace(/[\s_-]+/g,'
 function sceneFor(type,input,stations,level='near'){
   if(Object.hasOwn(SCENE_CATALOG,type)) {
     const spec=SCENE_CATALOG[type];
-    if(type==='yacht' && !['hidden','near','auto'].includes(input.interior??'hidden'))throw new RangeError('Unknown yacht interior visibility');
+    if(['yacht','houseboat'].includes(type) && !['hidden','near','auto'].includes(input.interior??'hidden'))throw new RangeError('Unknown interior visibility');
     const mode=input.interior??(input.inside===true?'auto':'hidden');
-    const visible=type==='yacht'&&level==='near'&&(mode==='near'||mode==='auto');
-    return spec.factory({...input,interior:type==='yacht'?(visible?'near':'hidden'):input.interior,length:input.length??spec.length,beam:input.beam??input.beamMax??spec.beam,draft:input.draft??input.depth??spec.draft,stations});
+    const visible=['yacht','houseboat'].includes(type)&&level==='near'&&(mode==='near'||mode==='auto');
+    return spec.factory({...input,interior:['yacht','houseboat'].includes(type)?(visible?'near':'hidden'):input.interior,length:input.length??spec.length,beam:input.beam??input.beamMax??spec.beam,draft:input.draft??input.depth??spec.draft,stations});
   }
   if(smallScenes.has(type)){
     const defaults=smallDefaults[type];
@@ -46,6 +47,12 @@ function sceneGroup(type,input,stations,level='near') {
     group.add(room);
     room.visible=input.inside===true||input.interior==='near'&&input.cameraPosition==null||isYachtInteriorVisible(input.cameraPosition,{length:input.length??SCENE_CATALOG.yacht.length});
   }
+  if(type==='houseboat' && scene.interiorComponents.some(name=>scene.components[name]?.length)){
+    const room=new THREE.Group();room.name='houseboat-room';
+    for(const m of [...group.children])if(scene.interiorComponents.includes(m.userData.component))room.add(m);
+    group.add(room);
+    room.visible=input.inside===true||input.interior==='near'&&input.cameraPosition==null||isHouseboatInteriorVisible(input.cameraPosition,{length:input.length??SCENE_CATALOG.houseboat.length});
+  }
   group.name=`watercraft:${type}:${level}`;
   group.userData.spec={type,length:input.length??SCENE_CATALOG[type]?.length??smallDefaults[type]?.[0],seed:Number.isFinite(input.seed)?input.seed>>>0:1,palette:input.palette??'classic'};
   group.animate=(t,{drift=true}={})=>{
@@ -59,6 +66,14 @@ export function updateYachtInteriorVisibility(group,cameraPosition,{inside=false
   const room=group?.getObjectByName?.('below-deck-interior');
   if(!room||group.userData.spec?.type!=='yacht')return false;
   room.visible=isYachtInteriorVisible(cameraPosition,{length:group.userData.spec.length,inside});
+  return room.visible;
+}
+
+/** Toggle single-level furnishings using houseboat-local Three coordinates. */
+export function updateHouseboatInteriorVisibility(group,cameraPosition,{inside=false}={}){
+  const room=group?.getObjectByName?.('houseboat-room');
+  if(!room||group.userData.spec?.type!=='houseboat')return false;
+  room.visible=isHouseboatInteriorVisible(cameraPosition,{length:group.userData.spec.length,inside});
   return room.visible;
 }
 

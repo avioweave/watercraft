@@ -6,8 +6,8 @@ import {SCENE_CATALOG} from '../src/scene-catalog.mjs';
 import {readFileSync} from 'node:fs';
 const displayed=['canoe','kayak','rowboat','jonboat',...Object.keys(SCENE_CATALOG)];
 const count=g=>{let n=0;g.traverse(m=>{if(m.isMesh)n+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3;});return n;};
-test('all thirteen displayed types have recognizable near/mid/far groups with shrinking geometry',()=>{
-  assert.equal(displayed.length,13);
+test('all fourteen displayed types have recognizable near/mid/far groups with shrinking geometry',()=>{
+  assert.equal(displayed.length,14);
   for(const type of displayed){
     const lod=generateWatercraftLOD({type,palette:'harbor'});
     assert.ok(lod instanceof THREE.LOD && lod.levels.length===3,type);
@@ -21,7 +21,7 @@ test('all thirteen displayed types have recognizable near/mid/far groups with sh
     assert.ok(far.children.some(c=>!/^(hull|port-float|starboard-float)/.test(c.name)),`${type} far fittings`);
   }
 });
-test('explicit detailed builder covers all thirteen including legacy canoe and rowboat without changing their historical builder',()=>{
+test('explicit detailed builder covers all fourteen including legacy canoe and rowboat without changing their historical builder',()=>{
   for(const type of displayed){
     const group=generateDetailedWatercraft({type,palette:'harbor'});
     assert.ok(group instanceof THREE.Group && group.userData.spec.type===type,type);

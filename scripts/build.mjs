@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 const root = new URL('../', import.meta.url);
 const target = new URL('../docs/src/', import.meta.url);
 await mkdir(fileURLToPath(target), { recursive: true });
-for (const name of ['canoe','kayak','rowboat','jonboat','small-craft-scene','scene','motorboat','speedboat','pontoon','jetski','sailboat','tourboat','tugboat','yacht','trawler','scene-catalog','three','textures','fittings','preview-water']) {
+for (const name of ['canoe','kayak','rowboat','jonboat','small-craft-scene','scene','motorboat','speedboat','pontoon','jetski','sailboat','tourboat','tugboat','yacht','trawler','houseboat','scene-catalog','three','textures','fittings','preview-water']) {
   await copyFile(fileURLToPath(new URL(`src/${name}.mjs`, root)), fileURLToPath(new URL(`${name}.mjs`, target)));
 }
 for(const name of ['mesh','catalog','hull','material','accessories','behavior','rng'])

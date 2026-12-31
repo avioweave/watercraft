@@ -89,6 +89,8 @@ The tugboat's `createTugboat` scene is a compact heavy-displacement workboat, no
 
 `createTrawler` is a distinct 19 m stern fishing trawler scene, adjustable over 15–25 m: a closed lofted deep hull, inner bulwarks, stern ramp and open working sole, paired aft trawl gallows, radial net reel and stowed warps, plus a forward glazed wheelhouse with a real aft entry, reachable helm and upholstered chair. The public detailed/ordinary/LOD builders and the Pages workbench all accept `type:'trawler'`; near/mid/far preserve the gear silhouette. Reproducible reviews: `?craft=trawler&view=quarter`, `side`, `aft`, `deck`, or `entry`, and `&lighting=night` for illustrative emissive lenses. The gear is stowed visual geometry, not fishing, propulsion, load or navigation-compliance simulation. The green-over-white mast lenses reference USCG Rule 26 for trawling; no claimed visibility angles or certified dimensions: https://navcen.uscg.gov/navigation-rules-amalgamated .
 
+`createHouseboat` is a locally implemented 10 m shallow-draft single-level houseboat (adjustable 8–13 m): shaped displacement hull with a cut stern boarding gate and open deck, framed glazed house with a real 1.16 m aft doorway, crowned closed roof, helm, reusable illustrative lenses and optional removable single outboard. `interior:'near'` builds a separate `houseboat-room` with berth, galley, bench and table; `updateHouseboatInteriorVisibility(group, houseboatLocalCamera)` culls furnishings on deck/dock and restores them inside. Mid/far keep the full exterior without furnishings. `?craft=houseboat&view=quarter|side|aft|deck|cabin` and a narrow viewport remain **pending WebGL visual review before publication**. No below-deck room or stairs are implied on this compact hull; illustration only, not collision, driveable dynamics, buoyancy or navigation compliance.
+
 Lewis's deduplicated request (implemented types checked; others remain planned):
 - [x] Canoe, kayak, rowboat, jonboat (earlier hull studies)
 - [x] Motorboat / motor boat (pilothouse scene)
@@ -109,7 +111,7 @@ Lewis's deduplicated request (implemented types checked; others remain planned):
   (`kognabo/calliope-run`, a stern-wheel Mississippi steamboat built entirely from code: turning stern
   wheel, lowering landing stage, calliope with steam, passengers/deckhands, smoke/wake/steam). Check
   whether a reusable version of that belongs here before building a steamboat from scratch.
-- [ ] Houseboat
+- [ ] Houseboat (local geometry/tests complete; visual acceptance and publication pending)
 - [ ] Research submarine and tour submarine
 - [ ] Tall ship
 - [ ] Water-skiing: tow activity, skis and tow gear, **not** a separate boat hull
