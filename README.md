@@ -13,6 +13,12 @@ https://github.com/avioweave and https://avioweave.github.io/
 county (Warren County, Virginia), which has real rivers (the Shenandoah's North and South Forks) that
 this repo's small craft are meant to populate.
 
+**Scope boundary:** this repo is the boat MODELS only (3D geometry/scenes). Boating-exam/training content
+(navigation rules, buoyage, licensing material) lives in a separate repo,
+[avioweave/boating-school](https://github.com/avioweave/boating-school), which reuses this repo's boats
+as props but owns none of the course logic. If it floats and needs a 3D model, it belongs here; if it
+teaches a skill or rule, it belongs there.
+
 ## First working slice: canoe hull
 
 `src/canoe.mjs` exports a dependency-free mesh generator. It returns vertex triples
@@ -64,7 +70,10 @@ Lewis's deduplicated request (implemented types checked; others remain planned):
 - [ ] Ship
 - [ ] Freight ship ("freit ship")
 - [ ] Yacht
-- [ ] Steamboat
+- [ ] Steamboat — note: Lewis has a real precedent already ported into the county sim, **Calliope Run**
+  (`kognabo/calliope-run`, a stern-wheel Mississippi steamboat built entirely from code: turning stern
+  wheel, lowering landing stage, calliope with steam, passengers/deckhands, smoke/wake/steam). Check
+  whether a reusable version of that belongs here before building a steamboat from scratch.
 - [ ] Houseboat
 - [ ] Research submarine and tour submarine
 - [ ] Tall ship
