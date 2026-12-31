@@ -22,6 +22,28 @@ test('inspection water stays below the keel for yachts, never through a berth',(
   assert.match(demo,/non-physical|nonphysical/i);
 });
 
+test('yacht silhouette has a rising bow, tapered tiered house and attached bow deck gear',()=>{
+  const g=generateDetailedWatercraft({type:'yacht',interior:'near'});
+  const hull=verts(g,'hull'),aft=hull.filter(v=>v[0]<-5),forward=hull.filter(v=>v[0]>5);
+  assert.ok(Math.max(...forward.map(v=>v[1]))-Math.max(...aft.map(v=>v[1]))>.15,'bow sheer rises visibly');
+  const roof=verts(g,'roof');
+  assert.ok(new Set(roof.map(v=>v[1].toFixed(2))).size>2,'roof has real longitudinal slope and fascia');
+  assert.ok(Math.max(...roof.filter(v=>v[0]<0).map(v=>Math.abs(v[2])))-Math.max(...roof.filter(v=>v[0]>1).map(v=>Math.abs(v[2])))>.12,'house narrows toward bow');
+  for(const name of ['bow-rail','bow-stanchion','deck-cleat','hanging-fender','window-mullion','sliding-door','door-handle'])assert.ok(part(g,name).length,name);
+  assert.ok(part(g,'bow-stanchion').every(m=>m.geometry.attributes.position.count>=6));
+  assert.ok(part(g,'hull').some(m=>m.material.normalMap&&m.material.roughnessMap),'gelcoat uses sampled PBR finish');
+  assert.ok(part(g,'foredeck').some(m=>m.material.normalMap&&m.material.roughnessMap),'deck uses sampled PBR finish');
+});
+
+test('yacht helm and optional lower room have readable instruments, cabinetry and warm lights',()=>{
+  const near=generateDetailedWatercraft({type:'yacht',interior:'near'}),hidden=generateDetailedWatercraft({type:'yacht'});
+  for(const name of ['helm-display','helm-throttle','galley-cabinet','galley-drawer','cabin-light','berth-storage']){
+    assert.ok(part(near,name).length,name);
+    if(['galley-cabinet','galley-drawer','cabin-light','berth-storage'].includes(name))assert.equal(part(hidden,name).length,0,`${name} remains optional`);
+  }
+  assert.ok(part(near,'cabin-light').every(m=>m.parent.name==='below-deck-interior'));
+});
+
 test('a yacht is a sealed, fitted fourteen-metre scene with exterior identity',()=>{
   assert.ok(SCENE_CATALOG.yacht);
   const g=generateDetailedWatercraft({type:'yacht',identifier:'NX-742'}),s=g.userData.sourceScene;
