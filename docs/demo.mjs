@@ -4,6 +4,7 @@ import { createSmallCraftScene } from './src/small-craft-scene.mjs';
 import { SCENE_CATALOG } from './src/scene-catalog.mjs';
 import { toThreeWatercraft, MARINE_PALETTES } from './src/three.mjs';
 import { updateYachtInteriorVisibility } from './src/mesh.js';
+import { previewWaterHeight } from './src/preview-water.mjs';
 
 const $ = selector => document.querySelector(selector);
 const query=new URLSearchParams(location.search);
@@ -45,7 +46,7 @@ const presets={
   sailboat:{...SCENE_CATALOG.sailboat,title:'A sailboat with a working silhouette.',description:'A cockpit, fin keel, mast, boom, mainsail, jib and rigging.',note:'Sails do not trim or generate force.'},
   tourboat:{...SCENE_CATALOG.tourboat,title:'A covered sightseeing launch.',description:'A broad displacement hull with eight deck seats, forward glazed wheelhouse, arched shade, boarding gangway, rails and navigation lights.',note:'Detailed visual model; passenger loading, navigation and propulsion are not simulated.'},
   tugboat:{...SCENE_CATALOG.tugboat,title:'A harbor tug built to pull.',description:'A deep workboat hull carries a high wheelhouse, rubber fenders, towing winch and hawser, bitts, stack, rails and navigation lights.',note:'Tow gear and work surfaces are visual geometry; no thrust, towing or stability simulation.'},
-  yacht:{...SCENE_CATALOG.yacht,title:'A motor yacht with a lower cabin.',description:'A fourteen-metre hull with aft boarding, pilothouse, open companionway and seven steps down to an optionally furnished berth and galley.',note:'Illustrative lights and safety fittings; no certification, collision, buoyancy or driveable physics.'},
+  yacht:{...SCENE_CATALOG.yacht,title:'A motor yacht with a lower cabin.',description:'A fourteen-metre hull with aft boarding, pilothouse, open companionway and seven steps down to an optionally furnished berth and galley.',note:'Inspection water is non-physical and drawn below the keel to keep the cabin dry; no certification, collision, buoyancy or driveable physics.'},
 };
 const sliders=['length','beam','draft'].map(id=>$('#'+id));
 function updateRoom(){
@@ -57,10 +58,10 @@ function setView(next){
   const center=bounds.getCenter(new THREE.Vector3());
   const size=bounds.getSize(new THREE.Vector3());
   const distance=Math.max(4.5,Math.max(size.x,size.y,size.z)*1.85);
-  const direction=(view==='cabin'&&craft==='yacht'?new THREE.Vector3(-1,.38,.04):view==='aft'?new THREE.Vector3(-1,.2,.3):view==='deck'?new THREE.Vector3(-1,.25,.25):view==='entry'?craft==='pontoon'?new THREE.Vector3(0,.12,-1):new THREE.Vector3(-1,.12,0):view==='side'?new THREE.Vector3(.04,.28,1):craft==='tugboat'&&view==='detail'?new THREE.Vector3(.58,.45,-.67):new THREE.Vector3(.58,.45,.67)).normalize();
-  const target=view==='cabin'&&craft==='yacht'?new THREE.Vector3(5,.10,0):view==='deck'?craft==='yacht'?new THREE.Vector3(2.4,1.3,0):new THREE.Vector3(.5,.65,0):view==='entry'?new THREE.Vector3(craft==='yacht'?-1.4:craft==='tourboat'?Number($('#length').value)*.21:craft==='tugboat'?Number($('#length').value)*.05:0,craft==='pontoon'?.35:1.1,0):view==='detail'?(craft==='motorboat'?new THREE.Vector3(.45,.65,0):craft==='tugboat'?new THREE.Vector3(-size.x*.25,.8,0):center):center;
+  const direction=(view==='cabin'&&craft==='yacht'?new THREE.Vector3(-1,.42,0):view==='aft'?new THREE.Vector3(-1,.2,.3):view==='deck'&&craft==='yacht'?new THREE.Vector3(.3,1,.3):view==='deck'?new THREE.Vector3(-1,.25,.25):view==='entry'?craft==='pontoon'?new THREE.Vector3(0,.12,-1):new THREE.Vector3(-1,.12,0):view==='side'?new THREE.Vector3(.04,.28,1):craft==='tugboat'&&view==='detail'?new THREE.Vector3(.58,.45,-.67):new THREE.Vector3(.58,.45,.67)).normalize();
+  const target=view==='cabin'&&craft==='yacht'?new THREE.Vector3(4.8,.20,0):view==='deck'?craft==='yacht'?new THREE.Vector3(2.9,.3,0):new THREE.Vector3(.5,.65,0):view==='entry'?new THREE.Vector3(craft==='yacht'?-1.4:craft==='tourboat'?Number($('#length').value)*.21:craft==='tugboat'?Number($('#length').value)*.05:0,craft==='pontoon'?.35:1.1,0):view==='detail'?(craft==='motorboat'?new THREE.Vector3(.45,.65,0):craft==='tugboat'?new THREE.Vector3(-size.x*.25,.8,0):center):center;
   controls.target.copy(target);
-  const reviewDistance=view==='cabin'&&craft==='yacht'?1.55:view==='entry'?2.4:view==='deck'?craft==='yacht'?4.2:3.8:view==='aft'?Math.max(4.5,distance*.55):view==='detail'?Math.max(3.3,distance*(craft==='tugboat'?.35:.46)):distance;
+  const reviewDistance=view==='cabin'&&craft==='yacht'?2.5:view==='entry'?2.4:view==='deck'?craft==='yacht'?3.3:3.8:view==='aft'?Math.max(4.5,distance*.55):view==='detail'?Math.max(3.3,distance*(craft==='tugboat'?.35:.46)):distance;
   camera.position.copy(target).addScaledVector(direction,reviewDistance);
   controls.autoRotate=view==='quarter';
   $('#spin-state').textContent=controls.autoRotate?'ON':'OFF';
@@ -71,7 +72,7 @@ function setView(next){
 }
 function rebuild(){
   const [length,beam,draft]=sliders.map(input=>Number(input.value));
-  water.position.y=['canoe','kayak','rowboat','jonboat'].includes(craft)?-Math.max(draft+.1,.55):-.02;
+  water.position.y=previewWaterHeight(craft,draft);
   const id=query.get('id');
   const raw=presets[craft].factory({length,beam,draft,stations:presets[craft].stations,outboards:motors,...craft==='yacht'?{interior:'near',identifier:/^[A-Z0-9-]{2,12}$/.test(id??'')?id:'AV-120'}:{}});
   const model=raw;

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {readFileSync} from 'node:fs';
 import {SCENE_CATALOG,generateDetailedWatercraft,generateWatercraftLOD} from '../src/index.js';
+import {previewWaterHeight} from '../src/preview-water.mjs';
 const meshes=g=>{const a=[];g.traverse(o=>{if(o.isMesh)a.push(o);});return a;};
 const part=(g,name)=>meshes(g).filter(m=>m.userData.component===name);
 const verts=(g,name)=>part(g,name).flatMap(m=>{const a=m.geometry.attributes.position;return Array.from({length:a.count},(_,i)=>[a.getX(i),a.getY(i),a.getZ(i)]);});
@@ -11,6 +12,15 @@ const ray=(g,names,a,b)=>{
   return r.intersectObjects(meshes(g).filter(m=>names.includes(m.userData.component)));
 };
 const triangles=g=>meshes(g).reduce((n,m)=>n+m.geometry.attributes.position.count/3,0);
+
+test('inspection water stays below the keel for yachts, never through a berth',()=>{
+  for(const draft of [.75,1.2,1.8])assert.ok(previewWaterHeight('yacht',draft)<-draft-.05);
+  assert.ok(previewWaterHeight('canoe',.3)<=-.55);
+  assert.equal(previewWaterHeight('motorboat',.3),-.02);
+  const demo=readFileSync(new URL('../docs/demo.mjs',import.meta.url),'utf8');
+  assert.match(demo,/water\.position\.y=previewWaterHeight\(craft,draft\)/);
+  assert.match(demo,/non-physical|nonphysical/i);
+});
 
 test('a yacht is a sealed, fitted fourteen-metre scene with exterior identity',()=>{
   assert.ok(SCENE_CATALOG.yacht);
@@ -34,6 +44,12 @@ test('boarding-to-helm-to-lower-room route has cut walls and a human-sized stair
   assert.equal(ray(g,['helm','helm-seat'],[-2.5,1.0,0],[1.4,1.0,0]).length,0,'center helm aisle');
   for(const z of [1.2,1.5,1.8])assert.equal(ray(g,['foredeck'],[2.7,z,0],[2.7,-.2,0]).length,0,'open hatch above stairs');
   const stairs=verts(g,'companion-stair'),steps=[...new Set(stairs.map(v=>v[1].toFixed(3)))].map(Number).sort((a,b)=>a-b);
+  const risers=verts(g,'companion-riser');
+  assert.ok(risers.length>=7*12,'seven opaque risers screen hull paint behind open treads');
+  const stairLiner=verts(g,'stairwell-liner');
+  assert.ok(stairLiner.length>=6,'dry sloped backing prevents seeing blue hull through steps');
+  assert.ok(Math.min(...stairLiner.map(v=>v[1]))>-.75,'stairwell backing stays above minimum-draft keel');
+  assert.ok(verts(g,'stairwell-wall').length>=12,'both solid stairwell sidewalls screen blue hull paint');
   assert.ok(steps.length>=8,'individual grounded treads');
   const treadTops=steps.filter(z=>z>=-.53&&z<=.7);
   assert.ok(treadTops.length>=7);
@@ -43,6 +59,10 @@ test('boarding-to-helm-to-lower-room route has cut walls and a human-sized stair
   const bed=verts(g,'berth'),galley=verts(g,'galley');
   assert.ok(Math.max(...bed.map(v=>v[0]))-Math.min(...bed.map(v=>v[0]))>=1.9,'adult-length berth');
   assert.ok(Math.max(...galley.map(v=>v[1]))-Math.min(...landing.map(v=>v[1]))>=.8,'usable counter height');
+  assert.ok(Math.max(...galley.map(v=>v[2]))<.82,'galley inside port liner, not buried in wall');
+  assert.ok(Math.min(...galley.map(v=>v[2]))>.35,'galley leaves center passage clear');
+  assert.equal(part(g,'berth-pillow').length>0,true,'separate pillows distinguish adult berth from floor');
+  assert.ok(verts(g,'berth-pillow').every(v=>v[1]>-.15&&v[1]<.12),'pillow sits on mattress');
 });
 
 test('furniture is deferred outside near/occupied views; structure survives every LOD',()=>{
@@ -75,6 +95,7 @@ test('minimum twelve-metre sliders keep stairs, cabin sole and berth inside the 
 test('docs build mirrors yacht builder and demo exposes near/inside review without falsely claiming compliance',async()=>{
   const src=readFileSync(new URL('../src/yacht.mjs',import.meta.url));
   assert.deepEqual(readFileSync(new URL('../docs/src/yacht.mjs',import.meta.url)),src);
+  assert.deepEqual(readFileSync(new URL('../docs/src/preview-water.mjs',import.meta.url)),readFileSync(new URL('../src/preview-water.mjs',import.meta.url)));
   const demo=readFileSync(new URL('../docs/demo.mjs',import.meta.url),'utf8');
   assert.match(demo,/yacht:\{\.\.\.SCENE_CATALOG\.yacht/);
   assert.match(demo,/query\.get\('inside'\)/);

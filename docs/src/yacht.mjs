@@ -21,7 +21,7 @@ export function createYacht({length=14.4,beam=4.2,draft=1.2,stations=28,interior
   if(![length,beam,draft].every(Number.isFinite)||length<12||length>20||beam<3.5||beam>5.5||draft<.75||draft>1.8||!Number.isInteger(stations)||stations<8||stations>128)throw new RangeError('Yacht needs a full-size, finite hull and 8–128 sections');
   if(!['hidden','near'].includes(interior))throw new RangeError('Unknown interior detail state');
   if(!/^[A-Z0-9-]{2,12}$/.test(identifier))throw new RangeError('Identifier must be 2–12 uppercase letters, digits or dashes');
-  const materials={...marineMaterials,navy:{color:'#294651',roughness:.39,finish:'painted sheer'},wood:{color:'#a48560',roughness:.72,finish:'varnished marine wood'},linen:{color:'#ddd4bd',roughness:.88,finish:'berth fabric'},portLens:{color:'#c94440',roughness:.2,emissive:'#722025',emissiveIntensity:.35,finish:'illustrative port lens'},starboardLens:{color:'#40a685',roughness:.2,emissive:'#164d39',emissiveIntensity:.35,finish:'illustrative starboard lens'},whiteLens:{color:'#f6f4e7',roughness:.2,emissive:'#eeeecc',emissiveIntensity:.35,finish:'illustrative white lens'},safetyRed:{color:'#c84d3d',roughness:.5,finish:'illustrative safety fixture'}};
+  const materials={...marineMaterials,navy:{color:'#294651',roughness:.39,finish:'painted sheer'},wood:{color:'#a48560',roughness:.72,finish:'varnished marine wood'},linen:{color:'#ddd4bd',roughness:.88,finish:'berth fabric'},bedding:{color:'#628b91',roughness:.94,finish:'woven berth cover'},portLens:{color:'#c94440',roughness:.2,emissive:'#722025',emissiveIntensity:.35,finish:'illustrative port lens'},starboardLens:{color:'#40a685',roughness:.2,emissive:'#164d39',emissiveIntensity:.35,finish:'illustrative starboard lens'},whiteLens:{color:'#f6f4e7',roughness:.2,emissive:'#eeeecc',emissiveIntensity:.35,finish:'illustrative white lens'},safetyRed:{color:'#c84d3d',roughness:.5,finish:'illustrative safety fixture'}};
   const {scene,face,quad,box,tube}=createScene(materials),half=beam/2,stern=-length/2,bow=length/2;
   // Shorter hulls keep the same safe 1.85 m stair run by moving the entire house/room aft.
   const shift=Math.max(0,(14.4-length)*.42),c=x=>x-shift;
@@ -81,7 +81,10 @@ export function createYacht({length=14.4,beam=4.2,draft=1.2,stations=28,interior
   for(let i=0;i<n;i++){
     const x0=cabB+i*run,x1=x0+run,z=deckTop-(i+1)*rise;
     box([x0,-.43,z-.07],[x1,.43,z],'deck','companion-stair');
+    box([x1-.035,-.43,z-.07],[x1,.43,z+rise-.025],'wood','companion-riser');
   }
+  quad([cabB,-.47,deckTop-.18],[stairEnd,-.47,lower-.18],[stairEnd,.47,lower-.18],[cabB,.47,deckTop-.18],'wood','stairwell-liner');
+  for(const side of [-1,1])quad([cabB,side*.50,deckTop-.18],[stairEnd,side*.50,lower-.18],[stairEnd,side*.50,1.34],[cabB,side*.50,1.34],'wood','stairwell-wall');
   for(const side of [-1,1])quad([cabB,side*.47,deckTop],[stairEnd,side*.47,lower],[stairEnd,side*.47,lower-.10],[cabB,side*.47,deckTop-.10],'wood','stair-stringer');
   for(const [xa,xb,wa,wb] of [[stairEnd,c(4.55),.83,.82],[c(4.55),c(5.7),.82,.66],[c(5.7),c(6.65),.66,.42]])
     quad([xa,-wa,lower],[xb,-wb,lower],[xb,wb,lower],[xa,wa,lower],'deck','lower-sole');
@@ -134,14 +137,16 @@ export function createYacht({length=14.4,beam=4.2,draft=1.2,stations=28,interior
     const a=c(4.46),b=c(6.48),z=-.15;
     quad([a,-.69,z],[b,-.38,z],[b,.38,z],[a,.69,z],'linen','berth');
     for(const side of [-1,1])quad([a,side*.69,lower],[b,side*.38,lower],[b,side*.38,z],[a,side*.69,z],'wood','berth');
-    box([c(3.83),-1.05,lower],[c(4.38),-.57,.31],'wood','galley');
-    box([c(3.81),-1.07,.31],[c(4.40),-.55,.39],'metal','galley');
-    box([c(4.0),-.91,.391],[c(4.22),-.66,.405],'shadow','galley-sink');
-    tube([c(4.05),-.72,.405],[c(4.05),-.72,.56],.012,'metal','galley-tap');
+    quad([c(4.55),-.65,z+.008],[c(5.37),-.52,z+.008],[c(5.37),.52,z+.008],[c(4.55),.65,z+.008],'bedding','berth-cover');
+    for(const side of [-1,1])box([c(5.83),side<0?-.34:.04,z+.012],[c(6.20),side<0?-.04:.34,z+.075],'linen','berth-pillow');
+    box([c(3.83),-.78,lower],[c(4.38),-.40,.31],'wood','galley');
+    box([c(3.81),-.80,.31],[c(4.40),-.39,.39],'metal','galley');
+    box([c(4.0),-.70,.391],[c(4.22),-.46,.405],'shadow','galley-sink');
+    tube([c(4.05),-.49,.405],[c(4.05),-.49,.56],.012,'metal','galley-tap');
     box([c(4.47),-.57,lower],[c(4.55),-.44,.40],'wood','room-partition');
   }
   scene.identifier=identifier;
-  scene.interiorComponents=['berth','galley','galley-sink','galley-tap','room-partition'];
+  scene.interiorComponents=['berth','berth-cover','berth-pillow','galley','galley-sink','galley-tap','room-partition'];
   scene.gunwales.port=rings.map(r=>{scene.vertices.push([...r[0]]);return scene.vertices.length-1;});
   scene.gunwales.starboard=rings.map(r=>{scene.vertices.push([...r[8]]);return scene.vertices.length-1;});
   return scene;
