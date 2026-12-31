@@ -1,6 +1,7 @@
 import { createCanoeHull } from './src/canoe.mjs';
 import { createKayakHull } from './src/kayak.mjs';
 import { createRowboatHull } from './src/rowboat.mjs';
+import { createJonboatHull } from './src/jonboat.mjs';
 
 const canvas = document.querySelector('#scene');
 const ctx = canvas.getContext('2d');
@@ -17,6 +18,8 @@ const presets = {
     title: 'A kayak, with room to paddle.', description: 'A narrower hull carries a raised deck around an open cockpit. Change its proportions or turn it to inspect the shape.', note: 'The cockpit is a real opening in the deck mesh. This is visual geometry, not water physics.' },
   rowboat: { length: 4.2, beam: 1.4, draft: 0.32, stations: 12, factory: createRowboatHull,
     title: 'A rowboat, broad and open.', description: 'A pointed bow, broad transom and two seats give this open hull room for a pair of rowers.', note: 'A visual hull and seats—not an oar or water simulation.' },
+  jonboat: { length: 4, beam: 1.5, draft: 0.25, stations: 10, factory: createJonboatHull,
+    title: 'A jonboat, flat and practical.', description: 'A shallow flat-bottomed hull with squared ends and an open interior, generated from six-point sections.', note: 'This flat-bottomed mesh is visual geometry, not a loading or flotation model.' },
 };
 let lastFrame = 0;
 
