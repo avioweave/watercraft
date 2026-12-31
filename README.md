@@ -87,6 +87,8 @@ The tugboat's `createTugboat` scene is a compact heavy-displacement workboat, no
 
 `createYacht` makes a 14.4 m visual motor yacht, adjustable from 12 m: a lofted and closed hull, aft boarding platform, pilothouse with two full-height door openings, an open foredeck companionway, seven stepped treads and a lower sole. `interior:'hidden'` omits the optional berth and galley; `interior:'auto'` builds their separate `below-deck-interior` group at near LOD and culls it until `cameraPosition` is inside the yacht-local lower-room/stair envelope. `updateYachtInteriorVisibility(group, cameraPosition, {inside:false})` updates a built group as the camera moves; `inside:true` explicitly overrides the envelope. Pass a Three.js local vector/array, not a world position or radial distance. Mid/far LOD omits room furnishing entirely. The demo offers `?craft=yacht&view=cabin` and recalculates visibility every frame while orbiting or moving the camera, with `?inside=1` for an explicit review override. Boarding, stairs, lights, fire gear and transom marks are illustrative geometry, not collision, mobility, stability or equipment-compliance systems.
 
+`createTrawler` is a distinct 19 m stern fishing trawler scene, adjustable over 15–25 m: a closed lofted deep hull, inner bulwarks, stern ramp and open working sole, paired aft trawl gallows, radial net reel and stowed warps, plus a forward glazed wheelhouse with a real aft entry, reachable helm and upholstered chair. The public detailed/ordinary/LOD builders and the Pages workbench all accept `type:'trawler'`; near/mid/far preserve the gear silhouette. Reproducible reviews: `?craft=trawler&view=quarter`, `side`, `aft`, `deck`, or `entry`, and `&lighting=night` for illustrative emissive lenses. The gear is stowed visual geometry, not fishing, propulsion, load or navigation-compliance simulation. The green-over-white mast lenses reference USCG Rule 26 for trawling; no claimed visibility angles or certified dimensions: https://navcen.uscg.gov/navigation-rules-amalgamated .
+
 Lewis's deduplicated request (implemented types checked; others remain planned):
 - [x] Canoe, kayak, rowboat, jonboat (earlier hull studies)
 - [x] Motorboat / motor boat (pilothouse scene)
@@ -102,6 +104,7 @@ Lewis's deduplicated request (implemented types checked; others remain planned):
 - [ ] Ship
 - [ ] Freight ship ("freit ship")
 - [x] Yacht (fitted visual motor yacht with conditional berth/galley and a cut companionway)
+- [x] Fishing trawler (stern work deck, net reel, paired gallows and walk-in wheelhouse)
 - [ ] Steamboat — note: Lewis has a real precedent already ported into the county sim, **Calliope Run**
   (`kognabo/calliope-run`, a stern-wheel Mississippi steamboat built entirely from code: turning stern
   wheel, lowering landing stage, calliope with steam, passengers/deckhands, smoke/wake/steam). Check

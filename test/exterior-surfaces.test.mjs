@@ -8,7 +8,7 @@ const types=[...small,...Object.keys(SCENE_CATALOG)];
 const p=(a,i)=>[a.getX(i),a.getY(i),a.getZ(i)];
 const key=v=>v.map(n=>Math.round(n*1e5)).join(',');
 test('walkable deck surfaces face upward rather than relying on DoubleSide',()=>{
-  const probes={motorboat:['deck',-1],speedboat:['cockpit-sole',-1],pontoon:['deck',0],jetski:['boarding-platform',-1.48],sailboat:['cockpit',-.4],tourboat:['passenger-deck',0],tugboat:['aft-deck',-2],yacht:['cockpit-deck',-3],canoe:['floor',0],kayak:['floor',0],rowboat:['floor',0],jonboat:['floor',0]};
+  const probes={motorboat:['deck',-1],speedboat:['cockpit-sole',-1],pontoon:['deck',0],jetski:['boarding-platform',-1.48],sailboat:['cockpit',-.4],tourboat:['passenger-deck',0],tugboat:['aft-deck',-2],yacht:['cockpit-deck',-3],trawler:['work-deck',-3],canoe:['floor',0],kayak:['floor',0],rowboat:['floor',0],jonboat:['floor',0]};
   const bad=[];
   for(const type of types)for(const [level,{object:g}] of generateWatercraftLOD({type}).levels.entries()){
     const [component,x]=probes[type],ray=new THREE.Raycaster(new THREE.Vector3(x,6,0),new THREE.Vector3(0,-1,0));ray.far=10;

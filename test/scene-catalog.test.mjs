@@ -8,7 +8,7 @@ import {createTourBoat} from '../src/tourboat.mjs';
 import {createYacht} from '../src/yacht.mjs';
 
 test('detailed Three scene catalog includes yacht and workboats without changing legacy small-craft keys',()=>{
-  assert.deepEqual(Object.keys(SCENE_CATALOG),['motorboat','speedboat','pontoon','jetski','sailboat','tourboat','tugboat','yacht']);
+  assert.deepEqual(Object.keys(SCENE_CATALOG),['motorboat','speedboat','pontoon','jetski','sailboat','tourboat','tugboat','yacht','trawler']);
   assert.equal(SCENE_CATALOG.tourboat.factory,createTourBoat);
   assert.equal(SCENE_CATALOG.tugboat.factory,createTugboat);
   assert.equal(SCENE_CATALOG.yacht.factory,createYacht);
