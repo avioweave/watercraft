@@ -114,8 +114,9 @@ export function createTourBoat({length=11.4,beam=3.2,draft=.55,stations=24}={}) 
   const ramp=(x,y,z)=>[x,y,z];
   quad(ramp(gateX-gateHalf,portEdge,deckTop),ramp(gateX+gateHalf,portEdge,deckTop),ramp(gateX+gateHalf,landing,.055),ramp(gateX-gateHalf,landing,.055),'deck','gangway');
   quad(ramp(gateX-gateHalf,portEdge,deckTop-.055),ramp(gateX-gateHalf,landing,0),ramp(gateX+gateHalf,landing,0),ramp(gateX+gateHalf,portEdge,deckTop-.055),'metal','gangway');
-  tube([gateX-gateHalf,portEdge,deckTop],[gateX+gateHalf,portEdge,deckTop],.036,'metal','gangway-hinge');
   for(const x of [gateX-gateHalf,gateX+gateHalf]){
+    // Side pivots, not a crossbar across the walking threshold.
+    tube([x,portEdge,deckTop-.04],[x,portEdge,deckTop+.01],.028,'metal','gangway-hinge');
     tube([x,portEdge,deckTop],[x,portEdge,.64],.017,'metal','gangway-rail');
     tube([x,landing,.055],[x,landing,.39],.017,'metal','gangway-rail');
     tube([x,portEdge,.64],[x,landing,.39],.017,'metal','gangway-rail');

@@ -2,6 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createJetSki } from '../src/jetski.mjs';
 
+test('PWC has raised continuous colored deck shoulders and a closed stern, not an open skiff',()=>{
+  const s=createJetSki(),v=name=>s.components[name]?.flatMap(i=>s.triangles[i].map(j=>s.vertices[j]))??[];
+  const shoulder=v('deck-shoulder');
+  assert.ok(shoulder.length>150,'lofted shoulders continue alongside the rider');
+  for(const side of [-1,1]){
+    const at=shoulder.filter(p=>Math.abs(p[0]+.8)<.22&&Math.sign(p[1])===side);
+    assert.ok(at.some(p=>Math.abs(p[1])>.28&&p[2]>.27),`raised ${side} shoulder`);
+  }
+  assert.ok(s.components['deck-shoulder'].some(i=>s.faceMaterials[i]==='pwcAccent'),'distinct molded top shell');
+  assert.ok(s.components['bow-deck'].every(i=>s.faceMaterials[i]==='pwcAccent'),'colored closed bow hood joins the side shell');
+  assert.ok(Math.max(...v('saddle').map(p=>p[2]))>.59,'seat has a human-scale padded crown');
+  assert.ok(v('transom').some(p=>p[2]<-.15),'stern closes below the waterline');
+  assert.ok(v('aft-deck').length>0,'closed rear deck surrounds reboarding platform');
+});
+
 test('jet ski is a fitted personal watercraft with a closed bow, saddle, bars and jet outlet', () => {
   const s=createJetSki();
   for(const name of ['hull','bow-deck','saddle','footwell','handlebar','jet-nozzle']) assert.ok(s.components[name]?.length>0,name);

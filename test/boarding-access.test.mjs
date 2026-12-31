@@ -15,6 +15,12 @@ const rayHits=(s,parts,from,to)=>{
   ray.set(a,b.clone().sub(a).normalize());ray.far=a.distanceTo(b);
   return ray.intersectObjects(group.children.filter(m=>parts.includes(m.userData.component)));
 };
+test('tour boarding ramp has no crossbar across the walking surface',()=>{
+  const s=createTourBoat(),x=-11.4*.1;
+  for(const z of [.25,.27,.35,.8])
+    assert.equal(rayHits(s,['gangway-hinge','gangway-rail','port-rail'],[x,-2.6,z],[x,-1.2,z]).length,0,`ramp passage at ${z}`);
+  assert.ok(points(s,'gangway-rail').length>0,'both handrails remain');
+});
 for(const [type,make,cabA,deck,glass] of [
   ['tour boat',createTourBoat,11.4*.20,.24,'windows'],
   ['tugboat',createTugboat,8.8*.04,.39,'cabin-glass'],
