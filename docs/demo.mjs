@@ -5,6 +5,9 @@ import { SCENE_CATALOG } from './src/scene-catalog.mjs';
 import { toThreeWatercraft, MARINE_PALETTES } from './src/three.mjs';
 
 const $ = selector => document.querySelector(selector);
+const query=new URLSearchParams(location.search);
+const lighting=query.get('lighting')==='night'?'night':'day';
+const motors=['0','1','2'].includes(query.get('motors'))?Number(query.get('motors')):1;
 const canvas = $('#scene');
 const renderer = new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
@@ -12,11 +15,11 @@ renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.55;
 const scene=new THREE.Scene();
-scene.background=new THREE.Color('#123c50');
-scene.add(new THREE.HemisphereLight(0xd9f1ff,0x456b79,2.2));
-const sun=new THREE.DirectionalLight(0xffe6bd,3.1);
+scene.background=new THREE.Color(lighting==='night'?'#071724':'#123c50');
+scene.add(new THREE.HemisphereLight(0xd9f1ff,0x456b79,lighting==='night'?.22:2.2));
+const sun=new THREE.DirectionalLight(0xffe6bd,lighting==='night'?.1:3.1);
 sun.position.set(-3,9,6);scene.add(sun);
-const fill=new THREE.DirectionalLight(0x9ddfff,1.7);
+const fill=new THREE.DirectionalLight(0x9ddfff,lighting==='night'?.35:1.7);
 fill.position.set(5,4,-4);scene.add(fill);
 const water=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x174659,roughness:.32,metalness:.2,transparent:true,opacity:.38,side:THREE.DoubleSide}));
 water.rotation.x=-Math.PI/2;water.position.y=-.02;scene.add(water);
@@ -26,9 +29,8 @@ const controls=new OrbitControls(camera,canvas);
 controls.enableDamping=true;controls.dampingFactor=.07;controls.autoRotate=true;controls.autoRotateSpeed=.9;
 controls.target.set(0,.5,0);controls.update();
 let current;
-const query=new URLSearchParams(location.search);
 const palette=Object.hasOwn(MARINE_PALETTES,query.get('palette'))?query.get('palette'):'classic';
-let view=['quarter','side','detail','entry'].includes(query.get('view'))?query.get('view'):'quarter';
+let view=['quarter','side','detail','entry','aft','deck'].includes(query.get('view'))?query.get('view'):'quarter';
 let craft='motorboat';
 const presets={
   canoe:{factory:o=>createSmallCraftScene('canoe',o),length:4.8,beam:.9,draft:.3,stations:12,title:'A canoe, shaped in code.',description:'Open fitted liner, two thwarts and a dry floor.',note:'Visual hull, not paddling or buoyancy simulation.'},
@@ -50,10 +52,10 @@ function setView(next){
   const center=bounds.getCenter(new THREE.Vector3());
   const size=bounds.getSize(new THREE.Vector3());
   const distance=Math.max(4.5,Math.max(size.x,size.y,size.z)*1.85);
-  const direction=(view==='entry'?craft==='pontoon'?new THREE.Vector3(0,.12,-1):new THREE.Vector3(-1,.12,0):view==='side'?new THREE.Vector3(.04,.28,1):craft==='tugboat'&&view==='detail'?new THREE.Vector3(.58,.45,-.67):new THREE.Vector3(.58,.45,.67)).normalize();
-  const target=view==='entry'?new THREE.Vector3(craft==='tourboat'?Number($('#length').value)*.21:craft==='tugboat'?Number($('#length').value)*.05:0,craft==='pontoon'?.35:1.1,0):view==='detail'?(craft==='motorboat'?new THREE.Vector3(.45,.65,0):craft==='tugboat'?new THREE.Vector3(-size.x*.25,.8,0):center):center;
+  const direction=(view==='aft'?new THREE.Vector3(-1,.2,.3):view==='deck'?new THREE.Vector3(-1,.25,.25):view==='entry'?craft==='pontoon'?new THREE.Vector3(0,.12,-1):new THREE.Vector3(-1,.12,0):view==='side'?new THREE.Vector3(.04,.28,1):craft==='tugboat'&&view==='detail'?new THREE.Vector3(.58,.45,-.67):new THREE.Vector3(.58,.45,.67)).normalize();
+  const target=view==='deck'?new THREE.Vector3(.5,.65,0):view==='entry'?new THREE.Vector3(craft==='tourboat'?Number($('#length').value)*.21:craft==='tugboat'?Number($('#length').value)*.05:0,craft==='pontoon'?.35:1.1,0):view==='detail'?(craft==='motorboat'?new THREE.Vector3(.45,.65,0):craft==='tugboat'?new THREE.Vector3(-size.x*.25,.8,0):center):center;
   controls.target.copy(target);
-  const reviewDistance=view==='entry'?2.4:view==='detail'?Math.max(3.3,distance*(craft==='tugboat'?.35:.46)):distance;
+  const reviewDistance=view==='entry'?2.4:view==='deck'?3.8:view==='aft'?Math.max(4.5,distance*.55):view==='detail'?Math.max(3.3,distance*(craft==='tugboat'?.35:.46)):distance;
   camera.position.copy(target).addScaledVector(direction,reviewDistance);
   controls.autoRotate=view==='quarter';
   $('#spin-state').textContent=controls.autoRotate?'ON':'OFF';
@@ -64,10 +66,12 @@ function setView(next){
 function rebuild(){
   const [length,beam,draft]=sliders.map(input=>Number(input.value));
   water.position.y=['canoe','kayak','rowboat','jonboat'].includes(craft)?-Math.max(draft+.1,.55):-.02;
-  const raw=presets[craft].factory({length,beam,draft,stations:presets[craft].stations});
+  const raw=presets[craft].factory({length,beam,draft,stations:presets[craft].stations,outboards:motors});
   const model=raw;
   if(current){scene.remove(current);current.traverse(obj=>obj.geometry?.dispose());for(const m of new Set(current.children.map(obj=>obj.material))){for(const key of ['map','normalMap','roughnessMap'])m?.[key]?.dispose();m?.dispose();}}
-  current=toThreeWatercraft(model,{palette});scene.add(current);
+  current=toThreeWatercraft(model,{palette});
+  if(lighting==='night')for(const m of current.children)if(['portLens','starboardLens','whiteLens'].includes(m.material.name))m.material.emissiveIntensity=2;
+  scene.add(current);
   $('#stations').textContent=presets[craft].stations;
   $('#faces').textContent=raw.triangles.length;
   ['length','beam','draft'].forEach((key,i)=>$('#'+key+'-value').value=`${Number(sliders[i].value).toFixed(i===0?1:2)} m`);

@@ -1,10 +1,11 @@
-import {createScene,marineMaterials} from './scene.mjs';
+import {createScene,marineMaterials,sealHullEnd} from './scene.mjs';
+import {addSideLight,addWhiteLight} from './fittings.mjs';
 
 // Working harbor tug: +X bow, +Y starboard, +Z up. Dimensions in metres.
 // The deep single hull, raised wheelhouse and open aft towing deck define its silhouette.
 export function createTugboat({length=8.8,beam=3.5,draft=.75,stations=20}={}) {
   if(![length,beam,draft].every(n=>Number.isFinite(n)&&n>0)||!Number.isInteger(stations)||stations<8||stations>128)throw new RangeError('Positive finite dimensions and 8–128 stations required');
-  const materials={...marineMaterials,workPaint:{color:'#ad503a',roughness:.43,finish:'weathered workboat paint'},rubber:{color:'#252e31',roughness:.93,finish:'reinforced rubber fender'},rope:{color:'#ae8553',roughness:.91,finish:'braided tow hawser'},soot:{color:'#333938',roughness:.96,finish:'soot-dark exhaust'},portLight:{color:'#d75041',roughness:.18,finish:'port navigation lens'},starboardLight:{color:'#50b897',roughness:.18,finish:'starboard navigation lens'}};
+  const materials={...marineMaterials,workPaint:{color:'#ad503a',roughness:.43,finish:'weathered workboat paint'},rubber:{color:'#252e31',roughness:.93,finish:'reinforced rubber fender'},rope:{color:'#ae8553',roughness:.91,finish:'braided tow hawser'},soot:{color:'#333938',roughness:.96,finish:'soot-dark exhaust'},portLens:{color:'#d75041',roughness:.18,emissive:'#722025',emissiveIntensity:.35,finish:'illustrative port lens'},starboardLens:{color:'#50b897',roughness:.18,emissive:'#164d39',emissiveIntensity:.35,finish:'illustrative starboard lens'},whiteLens:{color:'#f6f4e7',roughness:.2,emissive:'#eeeecc',emissiveIntensity:.35,finish:'illustrative white lens'}};
   const {scene,face,quad,box,tube}=createScene(materials),half=beam/2,deckTop=.39,deckBottom=.31;
   const section=t=>half*(.88+.12*Math.sin(Math.PI*t))*Math.max(.26,Math.pow(Math.min(1,(1-t)/.22),.55));
   const rings=[];
@@ -21,7 +22,8 @@ export function createTugboat({length=8.8,beam=3.5,draft=.75,stations=20}={}) {
       quad(p,q,[q[0],q[1]*.993,q[2]-.065],[p[0],p[1]*.993,p[2]-.065],'gelcoat','sheer-stripe');
     }
   }
-  for(const [ring,x] of [[rings[0],-length*.5-.012],[rings[stations],length*.5+.012]])for(let j=0;j<8;j++)face([ring[j],ring[j+1],[x,0,-draft*.38]],'workPaint',x<0?'transom':'stem');
+  sealHullEnd(face,rings[0],'workPaint','transom',-1);
+  sealHullEnd(face,rings[stations],'workPaint','stem',1);
   const cabA=length*.04,cabB=length*.32,h=half*.59,glassLow=1.09,roofZ=2.26,doorHalf=Math.min(.46,h*.56);
   box([-length*.48,-half*.88,deckBottom],[cabB,half*.88,deckTop],'deck','aft-deck');
   let port=[cabB,-half*.88,deckTop],starboard=[cabB,half*.88,deckTop];
@@ -143,9 +145,10 @@ export function createTugboat({length=8.8,beam=3.5,draft=.75,stations=20}={}) {
   // Roof-mounted mast, radar/searchlight body, and visible red/green navigation lenses.
   const mastX=cabA+(cabB-cabA)*.57;
   tube([mastX,0,roofZ+.11],[mastX,0,roofZ+.65],.026,'metal','nav-light');
+  addWhiteLight({face,quad,tube},[mastX,0,roofZ+.66]);
   box([mastX-.20,-.13,roofZ+.36],[mastX+.21,.13,roofZ+.48],'gelcoat','searchlight');
   box([mastX+.21,-.095,roofZ+.37],[mastX+.24,.095,roofZ+.47],'glass','searchlight');
-  for(const side of [-1,1])box([mastX-.08,side<0?-h*.93:h*.85,roofZ+.08],[mastX+.08,side<0?-h*.85:h*.93,roofZ+.21],side<0?'portLight':'starboardLight','nav-light');
+  for(const side of [-1,1])addSideLight({face,quad},[mastX,side*h*.88,roofZ+.16],side);
   // Stern shaft and broad rudder beneath the transom.
   box([-length*.5-.28,-half*.09,-draft*.57],[-length*.5+.03,half*.09,-draft*.15],'metal','drive');
   tube([-length*.5-.30,0,-draft*.4],[-length*.5-.30,0,-draft*.92],.036,'metal','drive');

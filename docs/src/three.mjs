@@ -38,7 +38,7 @@ export function toThreeWatercraft(scene,{palette='classic'}={}) {
       let material=materialCache.get(key);
       if(!material) {
         const maps=createMarineMaps(key);
-        material=new THREE.MeshStandardMaterial({color:maps?MARINE_PALETTES[palette][key]??'#ffffff':desc.color,roughness:desc.roughness,metalness:key==='metal'?.67:.03,opacity:desc.opacity??1,transparent:(desc.opacity??1)<1,side:THREE.DoubleSide,depthWrite:(desc.opacity??1)>=1,...maps});
+        material=new THREE.MeshStandardMaterial({color:maps?MARINE_PALETTES[palette][key]??'#ffffff':desc.color,roughness:desc.roughness,metalness:key==='metal'?.67:.03,emissive:desc.emissive??'#000000',emissiveIntensity:desc.emissiveIntensity??0,opacity:desc.opacity??1,transparent:(desc.opacity??1)<1,side:THREE.DoubleSide,depthWrite:(desc.opacity??1)>=1,...maps});
         material.name=key;
         material.userData.finish=desc.finish;
         materialCache.set(key,material);

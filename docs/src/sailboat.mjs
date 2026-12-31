@@ -1,4 +1,4 @@
-import {createScene,marineMaterials} from './scene.mjs';
+import {createScene,marineMaterials,sealHullEnd} from './scene.mjs';
 
 export function createSailboat({length=5.2,beam=1.7,draft=.3,stations=16}={}) {
   if(![length,beam,draft].every(n=>Number.isFinite(n)&&n>0)||!Number.isInteger(stations)||stations<8||stations>128) throw new RangeError('Invalid sailboat dimensions or stations');
@@ -21,6 +21,8 @@ export function createSailboat({length=5.2,beam=1.7,draft=.3,stations=16}={}) {
       quad(a[j],b[j],[b[j][0],side*Math.min(half*.52,Math.abs(b[j][1])*.7),.08],[a[j][0],side*Math.min(half*.52,Math.abs(a[j][1])*.7),.08],'deck','deck');
     }
   }
+  sealHullEnd(face,rings[0],'gelcoat','transom',-1);
+  sealHullEnd(face,rings[stations],'gelcoat','bow-cap',1);
   // Recessed cockpit sole, coamings and transverse aft bench tied to deck.
   quad([-length*.43,-half*.25,.07],[-length*.25,-half*.5,.07],[length*.10,-half*.5,.07],[length*.10,half*.5,.07],'deck','cockpit');
   quad([-length*.43,-half*.25,.07],[length*.10,half*.5,.07],[-length*.25,half*.5,.07],[-length*.43,half*.25,.07],'deck','cockpit');

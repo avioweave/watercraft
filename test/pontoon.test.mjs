@@ -8,7 +8,7 @@ const bound=(pts,k)=>[Math.min(...pts.map(v=>v[k])),Math.max(...pts.map(v=>v[k])
 
 test('pontoon is two independent tapered flotation tubes carrying an attached deck and furniture',()=>{
   const s=createPontoon();
-  for(const n of ['port-float','starboard-float','crossbeams','deck','bow-rail','side-rail','aft-bench','helm','helm-wheel','outboard','canopy','canopy-post']) assert.ok(s.components[n]?.length>0,n);
+  for(const n of ['port-float','starboard-float','crossbeams','deck','bow-rail','side-rail','aft-bench','helm','helm-wheel','outboard-cowling','canopy','canopy-post']) assert.ok(s.components[n]?.length>0,n);
   const port=points(s,'port-float'),star=points(s,'starboard-float'),deck=points(s,'deck'),posts=points(s,'canopy-post'),roof=points(s,'canopy');
   assert.ok(bound(port,1)[1]<0 && bound(star,1)[0]>0,'separate floats with open center channel');
   assert.ok(bound(port,0)[1]>2 && bound(star,0)[1]>2,'tapered bows reach forward');
@@ -18,7 +18,7 @@ test('pontoon is two independent tapered flotation tubes carrying an attached de
   assert.ok(s.components['aft-bench'].length>90,'multiple shaped cushions rather than one slab');
   assert.ok(s.components['side-seat'].length>40,'side lounge has shaped upholstery');
   assert.ok(bound(points(s,'aft-bench'),2)[0]<=bound(deck,2)[1]+.05,'bench rooted in deck');
-  assert.ok(bound(points(s,'outboard'),0)[0]<bound(deck,0)[0],'outboard behind deck');
+  assert.ok(bound(points(s,'outboard-cowling'),0)[0]<bound(deck,0)[0],'outboard behind deck');
   assert.ok(s.vertices.every(v=>v.length===3&&v.every(Number.isFinite)));
   assert.equal(s.faceMaterials.length,s.triangles.length);
   assert.ok(s.triangles.every(t=>t.every(i=>Number.isInteger(i)&&i>=0&&i<s.vertices.length)));

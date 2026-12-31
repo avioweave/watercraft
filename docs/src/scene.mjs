@@ -9,6 +9,16 @@ export const marineMaterials = Object.freeze({
   shadow: { color: '#1d3941', roughness: 0.88, finish: 'recess' },
 });
 
+// End skins close the immersed section while leaving the deck/open cockpit separate.
+export function sealHullEnd(face,ring,material,name,facing) {
+  if(![-1,1].includes(facing)||ring.length<3)throw new RangeError('Invalid hull end');
+  const apex=[ring[0][0],0,ring[0][2]];
+  for(let j=0;j<ring.length-1;j++) {
+    const a=ring[j],b=ring[j+1];
+    face(facing<0?[b,a,apex]:[a,b,apex],material,name);
+  }
+}
+
 export function createScene(materials = marineMaterials) {
   const scene = { vertices: [], triangles: [], faceMaterials: [], components: {}, materials, gunwales: {port:[],starboard:[]} };
   function face(points, material, name) {

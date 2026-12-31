@@ -1,10 +1,11 @@
-import {createScene,marineMaterials} from './scene.mjs';
+import {createScene,marineMaterials,sealHullEnd} from './scene.mjs';
+import {addSideLight,addWhiteLight} from './fittings.mjs';
 
 // Compact sightseeing launch: a single displacement hull, open passenger deck,
 // forward wheelhouse and covered rows. +X bow, +Y starboard, +Z upward, metres.
 export function createTourBoat({length=11.4,beam=3.2,draft=.55,stations=24}={}) {
   if(![length,beam,draft].every(n=>Number.isFinite(n)&&n>0)||!Number.isInteger(stations)||stations<8||stations>128)throw new RangeError('Positive finite dimensions and 8–128 stations required');
-  const materials={...marineMaterials,accent:{color:'#1f5766',roughness:.4,finish:'painted sheer stripe'},canvas:{color:'#e8dcc0',roughness:.86,opacity:.97,finish:'woven tour canopy'},seatBacking:{color:'#8e9389',roughness:.86,finish:'marine vinyl back'},portLight:{color:'#d6443e',roughness:.2,finish:'port navigation lens'},starboardLight:{color:'#4eb687',roughness:.2,finish:'starboard navigation lens'}};
+  const materials={...marineMaterials,accent:{color:'#1f5766',roughness:.4,finish:'painted sheer stripe'},canvas:{color:'#e8dcc0',roughness:.86,opacity:.97,finish:'woven tour canopy'},seatBacking:{color:'#8e9389',roughness:.86,finish:'marine vinyl back'},portLens:{color:'#d6443e',roughness:.2,emissive:'#722025',emissiveIntensity:.35,finish:'illustrative port lens'},starboardLens:{color:'#4eb687',roughness:.2,emissive:'#164d39',emissiveIntensity:.35,finish:'illustrative starboard lens'},whiteLens:{color:'#f6f4e7',roughness:.2,emissive:'#eeeecc',emissiveIntensity:.35,finish:'illustrative white lens'}};
   const {scene,face,quad,box,tube}=createScene(materials);
   const half=beam/2,deckTop=.24,deckBottom=.17,rings=[];
   for(let i=0;i<=stations;i++){
@@ -21,7 +22,8 @@ export function createTourBoat({length=11.4,beam=3.2,draft=.55,stations=24}={}) 
       quad(p,q,[q[0],q[1]*.985,q[2]-.075],[p[0],p[1]*.985,p[2]-.075],'accent','sheer-stripe');
     }
   }
-  for(const [ring,x] of [[rings[0],-length*.5-.015],[rings[stations],length*.5+.015]])for(let j=0;j<6;j++)face([ring[j],ring[j+1],[x,0,-draft*.35]],'gelcoat',x<0?'transom':'stem');
+  sealHullEnd(face,rings[0],'gelcoat','transom',-1);
+  sealHullEnd(face,rings[stations],'gelcoat','stem',1);
   // The deck is a walkable slab; the forward extension closes to the stem.
   box([-length*.47,-half*.90,deckBottom],[length*.39,half*.90,deckTop],'deck','passenger-deck');
   let port=[length*.39,-half*.9,deckTop],starboard=[length*.39,half*.9,deckTop];
@@ -144,7 +146,8 @@ export function createTourBoat({length=11.4,beam=3.2,draft=.55,stations=24}={}) 
   // Navigation mast and actual red/green lenses on the wheelhouse roof.
   const mastX=cabA+(cabB-cabA)*.55;
   tube([mastX,0,roofZ+.06],[mastX,0,roofZ+.52],.026,'metal','navigation-light');
-  for(const side of [-1,1])box([mastX-.07,side<0?-h*.85:h*.77,roofZ+.04],[mastX+.07,side<0?-h*.77:h*.85,roofZ+.15],side<0?'portLight':'starboardLight','navigation-light');
+  addWhiteLight({face,quad,tube},[mastX,0,roofZ+.53]);
+  for(const side of [-1,1])addSideLight({face,quad},[mastX,side*h*.81,roofZ+.13],side);
   // Enclosed aft drive casing below the open boarding deck.
   box([-length*.5-.3,-half*.13,-draft*.5],[-length*.5+.06,half*.13,.48],'metal','drive');
   tube([-length*.5-.33,0,-draft*.45],[-length*.5-.33,0,-draft*.94],.041,'metal','drive');

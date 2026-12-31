@@ -21,7 +21,7 @@ test('motorboat scene has material-fed, attached visible fittings and a sculpted
     assert.ok(tri.some(j => scene.vertices[j].some(Number.isFinite)));
   }
   assert.ok(scene.vertices.every(v => v.length === 3 && v.every(Number.isFinite)));
-  for (const name of ['hull','deck','cabin','windshield','roof','helm','port-seat','starboard-seat','bow-rail','propulsion']) {
+  for (const name of ['hull','deck','cabin','windshield','roof','helm','port-seat','starboard-seat','bow-rail','outboard-cowling']) {
     assert.ok(scene.components[name]?.length > 0, name);
     assert.ok(scene.components[name].every(i => i >= 0 && i < scene.triangles.length), name);
   }

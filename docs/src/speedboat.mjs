@@ -1,4 +1,4 @@
-import {createScene,marineMaterials} from './scene.mjs';
+import {createScene,marineMaterials,sealHullEnd} from './scene.mjs';
 
 // Open performance runabout: hard-chine planing V, low freeboard and an aft cockpit.
 // +X bow, +Y starboard, +Z height from waterline. All dimensions are metres.
@@ -22,6 +22,7 @@ export function createSpeedboat({length=6.2,beam=2.1,draft=.28,stations=20}={}) 
       if(i<Math.ceil(stations*.64))quad(at,bt,[bt[0],side*half*.79,sole],[at[0],side*half*.79,sole],'deck','cockpit-coaming');
     }
   }
+  sealHullEnd(face,rings[stations],'gelcoat','bow-cap',1);
   // The bow deck closes from the curved screen base to the small pointed stem.
   let port=[length*.13,-half*.79,.19],starboard=[length*.13,half*.79,.19];
   for(const ring of rings) {

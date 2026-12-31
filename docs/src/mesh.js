@@ -19,7 +19,7 @@ const sceneType=value=>String(value??'canoe').toLowerCase().replace(/[\s_-]+/g,'
 function sceneFor(type,input,stations){
   if(Object.hasOwn(SCENE_CATALOG,type)) {
     const spec=SCENE_CATALOG[type];
-    return spec.factory({length:input.length??spec.length,beam:input.beam??input.beamMax??spec.beam,draft:input.draft??input.depth??spec.draft,stations});
+    return spec.factory({...input,length:input.length??spec.length,beam:input.beam??input.beamMax??spec.beam,draft:input.draft??input.depth??spec.draft,stations});
   }
   if(smallScenes.has(type)){
     const defaults=smallDefaults[type];
@@ -32,7 +32,7 @@ function sceneGroup(type,input,stations,level='near') {
   if(!scene)return null;
   // Preserve identity-bearing fittings at distance, but leave stitching and tiny rails out.
   if(level!=='near'){
-    const omit=level==='far'?/(?:seam|frame|rail|oarlock|instrument|dashboard|grip|rigging|rope|coaming|gunwale|navigation-light|nav-light|seat-armrest|fairlead|fender-hanger)/:/(?:seam|roof-seam|oarlock|gunwale)/;
+    const omit=level==='far'?/(?:seam|frame|rail|oarlock|instrument|dashboard|grip|rigging|rope|coaming|gunwale|seat-armrest|fairlead|fender-hanger)/:/(?:seam|roof-seam|oarlock|gunwale)/;
     scene.components=Object.fromEntries(Object.entries(scene.components).filter(([name])=>!omit.test(name)));
   }
   const group=toThreeWatercraft(scene,{palette:input.palette??'classic'});

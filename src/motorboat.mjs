@@ -1,13 +1,16 @@
-import { createScene, marineMaterials } from './scene.mjs';
+import { createScene, marineMaterials, sealHullEnd } from './scene.mjs';
+import { addSideLight, addWhiteLight, addOutboards, addJerryCan } from './fittings.mjs';
 
 // Compact pilothouse launch. Sections, deck opening and superstructure share one coordinate frame.
-export function createMotorboat({length=6,beam=2.2,draft=0.35,stations=16}={}) {
+export function createMotorboat({length=6,beam=2.2,draft=0.35,stations=16,outboards=1}={}) {
   if (![length,beam,draft].every(n=>Number.isFinite(n)&&n>0) || !Number.isInteger(stations)||stations<6||stations>128) throw new RangeError('Positive finite dimensions and 6–128 stations required');
   const {scene,quad,box,tube,face} = createScene({
     ...marineMaterials,
-    portLens:{color:'#ba343b',roughness:.25,finish:'illustrative port lens'},
-    starboardLens:{color:'#319c79',roughness:.25,finish:'illustrative starboard lens'},
+    portLens:{color:'#ba343b',roughness:.25,emissive:'#722025',emissiveIntensity:.35,finish:'illustrative port lens'},
+    starboardLens:{color:'#319c79',roughness:.25,emissive:'#164d39',emissiveIntensity:.35,finish:'illustrative starboard lens'},
+    whiteLens:{color:'#f6f4e7',roughness:.2,emissive:'#eeeecc',emissiveIntensity:.35,finish:'illustrative white lens'},
     safetyRed:{color:'#cf4938',roughness:.5,finish:'illustrative safety accessory'},
+    outboardPaint:{color:'#333f46',roughness:.31,finish:'painted removable outboard cowl'},
   });
   const half=beam/2, rim=0.53, floor=0.09;
   const rings=[];
@@ -29,15 +32,26 @@ export function createMotorboat({length=6,beam=2.2,draft=0.35,stations=16}={}) {
   for(let j=0;j<6;j++) {
     quad(rings[0][j],rings[0][j+1],[rings[0][j+1][0]-.015,rings[0][j+1][1],floor],[rings[0][j][0]-.015,rings[0][j][1],floor],'gelcoat','transom');
   }
-  // Interior floor, recessed below the sheer; gunwale is an actual raised walkway.
-  quad([-length*.48,-half*.72,floor],[length*.29,-half*.72,floor],[length*.29,half*.72,floor],[-length*.48,half*.72,floor],'deck','deck');
+  sealHullEnd(face,rings[stations],'gelcoat','bow-cap',1);
+  // Sides of the raised transom remain closed, with a port boarding notch.
+  const gate=outboards===1?[-half*.68,-half*.34]:[-Math.min(.28,half*.25),Math.min(.28,half*.25)];
+  for(const [a,b] of [[-half,gate[0]],[gate[1],half]])
+    quad([-length*.5-.012,a,floor],[-length*.5-.012,b,floor],[-length*.5-.012,b,rim+.13],[-length*.5-.012,a,rim+.13],'gelcoat','transom');
+  // One grounded aft sole; the separate cabin sole begins at the door threshold.
+  const cabA=length*.04,cabB=length*.31,h=half*.70;
+  quad([-length*.48,-half*.72,floor],[cabA,-half*.72,floor],[cabA,half*.72,floor],[-length*.48,half*.72,floor],'deck','deck');
+  for(const side of [-1,1])
+    quad([cabA,side*h,floor],[cabB,side*h,floor],[cabB,side*half*.72,floor],[cabA,side*half*.72,floor],'deck','deck');
   for(let i=0;i<stations;i++) {
     const a=rings[i], b=rings[i+1];
     const yiA=Math.min(Math.abs(a[0][1])*.77,half*.72), yiB=Math.min(Math.abs(b[0][1])*.77,half*.72);
     for(const side of [-1,1]) {
       const outer=side===-1?0:6;
-      quad(a[outer],b[outer],[b[outer][0],side*yiB,b[outer][2]],[a[outer][0],side*yiA,a[outer][2]],'gelcoat','bulwark-cap');
-      quad([a[outer][0],side*yiA,a[outer][2]],[b[outer][0],side*yiB,b[outer][2]],[b[outer][0],side*yiB,floor],[a[outer][0],side*yiA,floor],'gelcoat','bulwark-inner');
+      if(a[outer][0]>=length*.29)continue;
+      const t=Math.min(1,(length*.29-a[outer][0])/(b[outer][0]-a[outer][0]));
+      const end=a[outer].map((v,k)=>v+(b[outer][k]-v)*t),yi=yiA+(yiB-yiA)*t;
+      quad(a[outer],end,[end[0],side*yi,end[2]],[a[outer][0],side*yiA,a[outer][2]],'gelcoat','bulwark-cap');
+      quad([a[outer][0],side*yiA,a[outer][2]],[end[0],side*yi,end[2]],[end[0],side*yi,floor],[a[outer][0],side*yiA,floor],'gelcoat','bulwark-inner');
     }
   }
   // Flush foredeck closes the open bow and meets the cabin's forward base.
@@ -48,7 +62,7 @@ export function createMotorboat({length=6,beam=2.2,draft=0.35,stations=16}={}) {
     quad(previousPort,previousStarboard,s,p,'deck','bow-deck');
     previousPort=p; previousStarboard=s;
   }
-  const h=half*.70, cabA=length*.04, cabB=length*.31, roofZ=1.93+beam*.03;
+  const roofZ=1.93+beam*.03;
   const doorHalf=Math.min(.41,h*.62);
   // Segmented fixed skin leaves the complete aft doorway open, floor to roof.
   quad([cabA,-h,floor],[cabB,-h,floor],[cabB,-h,.48],[cabA,-h,.48],'gelcoat','cabin');
@@ -80,13 +94,36 @@ export function createMotorboat({length=6,beam=2.2,draft=0.35,stations=16}={}) {
   }
   for(const [p,q] of [[frontMidLow,frontMidTop],[frontLow,[cabB,h,.48]],[frontTop,[cabB-.12,h,roofZ-.055]],[[cabA+.09,-h,roofZ-.055],[cabA+.09,h,roofZ-.055]]]) tube(p,q,.021,'metal','window-frame');
   box([cabA+.035,-h-.045,roofZ-.06],[cabB-.055,h+.045,roofZ+.045],'gelcoat','roof');
+  addWhiteLight({face,quad,tube},[(cabA+cabB)*.5,0,roofZ+.36],roofZ+.04);
   const x0=cabA+.035,x1=cabB-.055,y0=-h-.045,y1=h+.045;
   for(const [p,q] of [[ [x0,y0,roofZ-.052],[x1,y0,roofZ-.052] ],[ [x1,y0,roofZ-.052],[x1,y1,roofZ-.052] ],[ [x1,y1,roofZ-.052],[x0,y1,roofZ-.052] ],[ [x0,y1,roofZ-.052],[x0,y0,roofZ-.052] ]]) tube(p,q,.012,'metal','roof-seam');
   // Helm and seat are actually inside, set to starboard of the clear center route.
-  box([cabB-.43,half*.20,floor],[cabB-.15,half*.61,.7],'gelcoat','helm');
-  box([cabB-.42,half*.23,.68],[cabB-.14,half*.59,.74],'shadow','dashboard');
-  box([cabA+.28,half*.34,floor],[cabA+.47,half*.54,.52],'metal','cabin-seat');
-  box([cabA+.19,half*.20,.52],[cabA+.58,half*.68,.64],'upholstery','cabin-seat');
+  const helmY0=half*.20,helmY1=half*.61,helmA=cabB-.43,helmB=cabB-.15;
+  quad([helmA,helmY0,floor],[helmB,helmY0,floor],[helmB-.04,helmY0,.69],[helmA+.06,helmY0,.69],'gelcoat','helm');
+  quad([helmA,helmY1,floor],[helmB,helmY1,floor],[helmB-.04,helmY1,.69],[helmA+.06,helmY1,.69],'gelcoat','helm');
+  quad([helmA,helmY0,floor],[helmA,helmY1,floor],[helmA+.06,helmY1,.69],[helmA+.06,helmY0,.69],'gelcoat','helm');
+  quad([helmB,helmY0,floor],[helmB,helmY1,floor],[helmB-.04,helmY1,.69],[helmB-.04,helmY0,.69],'gelcoat','helm');
+  box([cabB-.42,half*.23,.69],[cabB-.14,half*.59,.745],'shadow','dashboard');
+  const seatX=cabA+.40,seatY=half*.43,seatW=half*.20;
+  box([seatX-.09,seatY-.08,floor],[seatX+.09,seatY+.08,.51],'metal','cabin-seat');
+  for(let i=0;i<20;i++){
+    const at=t=>[seatX+.22*Math.cos(t),seatY+seatW*Math.sin(t),.56];
+    const a=at(i*Math.PI/10),b=at((i+1)*Math.PI/10);
+    quad([a[0],a[1],.48],[b[0],b[1],.48],b,a,'upholstery','cabin-seat');
+    face([a,b,[seatX,seatY,.60]],'upholstery','cabin-seat');
+  }
+  quad([seatX-.18,seatY-seatW,.54],[seatX-.18,seatY+seatW,.54],[seatX-.32,seatY+seatW*.86,1.04],[seatX-.32,seatY-seatW*.86,1.04],'upholstery','cabin-seat');
+  quad([seatX-.33,seatY-seatW,.54],[seatX-.18,seatY-seatW,.54],[seatX-.32,seatY-seatW*.86,1.04],[seatX-.39,seatY-seatW*.86,1.04],'upholstery','cabin-seat');
+  quad([seatX-.18,seatY+seatW,.54],[seatX-.33,seatY+seatW,.54],[seatX-.39,seatY+seatW*.86,1.04],[seatX-.32,seatY+seatW*.86,1.04],'upholstery','cabin-seat');
+  for(const y of [half*.29,half*.41,half*.53]){
+    const cx=cabB-.428,cz=.765,r=.038;
+    for(let i=0;i<12;i++){
+      const at=t=>[cx,y+r*Math.cos(t),cz+r*Math.sin(t)];
+      face([at(i*Math.PI/6),at((i+1)*Math.PI/6),[cx-.003,y,cz]],'metal','dashboard-controls');
+    }
+  }
+  tube([cabB-.45,half*.63,.73],[cabB-.50,half*.63,.84],.014,'metal','dashboard-controls');
+  tube([cabB-.50,half*.63,.84],[cabB-.52,half*.63,.87],.027,'shadow','dashboard-controls');
   const wheelCenter=[cabB-.52,half*.40,.87],wheelRadius=.145;
   tube([cabB-.36,half*.40,.7],wheelCenter,.024,'metal','helm-wheel');
   for(let i=0;i<16;i++) {
@@ -141,16 +178,14 @@ export function createMotorboat({length=6,beam=2.2,draft=0.35,stations=16}={}) {
   // Illustrative fixtures only: position and equipment are not a compliance claim.
   for(const side of [-1,1]) {
     const p=rings[Math.ceil(stations*.78)][side<0?0:6],y=p[1]*.92;
-    box([p[0]-.07,y-.045,p[2]+.015],[p[0]+.07,y+.045,p[2]+.075],side<0?'portLens':'starboardLens','navigation-light');
+    addSideLight({face,quad},[p[0],y,p[2]+.09],side);
     const mark=rings[Math.ceil(stations*.82)][side<0?0:6],plateY=mark[1]*.99;
     box([mark[0]-.09,plateY-.008,mark[2]-.15],[mark[0]+.09,plateY+.008,mark[2]-.035],'shadow','id-plate');
   }
-  box([-length*.39,-half*.64,floor],[-length*.32,-half*.55,.56],'safetyRed','fire-gear');
-  tube([-length*.355,-half*.595,.56],[-length*.355,-half*.595,.62],.012,'metal','fire-gear');
-  // Outboard casing and propeller behind the stern transom.
-  box([-length*.5-.22,-half*.16,-draft*.3],[-length*.5+.03,half*.16,.38],'metal','propulsion');
-  tube([-length*.5-.24,0,-draft*.3],[-length*.5-.24,0,-draft*.88],.035,'metal','propulsion');
-  for(const sign of [-1,1]) box([-length*.5-.29,sign<0?-.18:0,-draft*.88],[-length*.5-.22,sign<0?0:.18,-draft*.72],'metal','propulsion');
+  box([-length*.16,half*.55,floor],[-length*.09,half*.64,.53],'safetyRed','fire-gear');
+  tube([-length*.125,half*.595,.53],[-length*.125,half*.595,.59],.012,'metal','fire-gear');
+  addJerryCan({face,quad,tube},[-length*.36,-half*.58,floor+.02]);
+  addOutboards({scene,face,quad,tube},{transomX:-length*.5,beam,draft,count:outboards});
   // Existing API: ordered gunwale indices point into the same global vertex buffer.
   for(let i=0;i<=stations;i++) for(const [key,j] of [['port',0],['starboard',6]]) {
     scene.gunwales[key].push(scene.vertices.length);

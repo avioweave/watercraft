@@ -1,9 +1,10 @@
 import {createScene,marineMaterials} from './scene.mjs';
+import {addOutboards} from './fittings.mjs';
 
 // Open deck supported by two discrete buoyancy tubes, not a single pontoon-shaped hull.
-export function createPontoon({length=5.5,beam=2.4,draft=.33,stations=16}={}) {
+export function createPontoon({length=5.5,beam=2.4,draft=.33,stations=16,outboards=1}={}) {
   if(![length,beam,draft].every(n=>Number.isFinite(n)&&n>0)||!Number.isInteger(stations)||stations<8||stations>128) throw new RangeError('Positive finite dimensions and 8–128 stations required');
-  const materials={...marineMaterials,canvas:{color:'#e7dfc9',roughness:.87,opacity:.96,finish:'weatherproof woven canopy'}};
+  const materials={...marineMaterials,canvas:{color:'#e7dfc9',roughness:.87,opacity:.96,finish:'weatherproof woven canopy'},outboardPaint:{color:'#333f46',roughness:.31,finish:'painted removable outboard cowl'}};
   const {scene,face,quad,box,tube}=createScene(materials);
   const half=beam/2,deckTop=.31,deckBottom=.23,tubes=[];
   for(const side of [-1,1]) {
@@ -89,10 +90,9 @@ export function createPontoon({length=5.5,beam=2.4,draft=.33,stations=16}={}) {
     quad([xA,ya,height(ya)],[xB,ya,height(ya)],[xB,yb,height(yb)],[xA,yb,height(yb)],'canvas','canopy');
   }
   for(const x of [xA,xB])tube([x,-canopyY,1.68],[x,canopyY,1.68],.018,'metal','canopy-frame');
-  // Outboard on the aft deck, its lower unit descends behind the twin tubes.
-  box([-length*.5-.24,-half*.15,-draft*.28],[-length*.45,half*.15,.52],'metal','outboard');
-  tube([-length*.5-.25,0,-draft*.28],[-length*.5-.25,0,-draft*.95],.036,'metal','outboard');
-  for(const side of [-1,1])box([-length*.5-.30,side<0?-.16:0,-draft*.95],[-length*.5-.22,side<0?0:.16,-draft*.77],'metal','outboard');
+  // A board rooted in the deck/crossmember supports removable transom clamps.
+  box([-length*.5-.06,-half*.35,.07],[-length*.45,half*.35,.40],'gelcoat','motor-board');
+  addOutboards({scene,face,quad,tube},{transomX:-length*.5,beam,draft,count:outboards});
   for(const x of [-length*.46,length*.46])for(const [key,side] of [['port',-1],['starboard',1]]){
     scene.gunwales[key].push(scene.vertices.length);scene.vertices.push([x,side*half*.95,deckTop]);
   }
