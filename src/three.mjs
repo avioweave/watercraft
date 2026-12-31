@@ -17,7 +17,7 @@ export function toThreeWatercraft(scene) {
       for(const index of tri) {
         const [x,y,z]=scene.vertices[index];
         arr.push(x,z,-y);
-        uv.push(x*(key==='deck'?.35:.8), (key==='gelcoat'?z:y)*1.5);
+        uv.push(x*(key==='deck'?.35:.8), (key==='gelcoat'||key==='workPaint'?z:y)*1.5);
       }
       batches.set(key,arr);uvs.set(key,uv);
     }

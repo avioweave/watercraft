@@ -7,7 +7,7 @@ const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf
 test('published docs demo uses a self-contained mirror of the real hull module', () => {
   const html = read('docs/index.html');
   assert.match(html, /<canvas\b/);
-  assert.match(html, /<script type="module" src="\.\/demo\.mjs\?v=tourboat"/);
+  assert.match(html, /<script type="module" src="\.\/demo\.mjs\?v=tugboat"/);
   assert.match(html, /href="\.\/icon\.svg"/);
   assert.equal(read('docs/icon.svg'), read('icon.svg'));
   assert.match(read('docs/demo.mjs'), /from '\.\/src\/canoe\.mjs'/);
@@ -25,6 +25,12 @@ test('published docs demo uses a self-contained mirror of the real hull module',
   assert.match(html, /data-craft="speedboat"/);
   assert.match(html, /data-craft="pontoon"/);
   assert.match(html, /data-craft="tourboat"/);
+  assert.match(html, /data-craft="tugboat"/);
+  assert.equal(read('docs/src/tugboat.mjs'), read('src/tugboat.mjs'));
+  assert.match(read('docs/demo.mjs'), /craft==='tugboat'&&view==='detail'/);
+  assert.match(read('docs/demo.mjs'), /craft==='tugboat'\?new THREE\.Vector3/);
+  assert.match(read('docs/demo.mjs'), /SCENE_CATALOG\.tugboat/);
+  assert.match(read('docs/demo.mjs'), /craft==='tugboat'/);
   assert.equal(read('docs/src/tourboat.mjs'), read('src/tourboat.mjs'));
   assert.equal(read('docs/src/scene-catalog.mjs'), read('src/scene-catalog.mjs'));
   assert.equal(read('docs/src/index.js'), read('src/index.js'));

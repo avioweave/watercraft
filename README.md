@@ -66,6 +66,8 @@ The pontoon's `createPontoon` scene uses two independently lofted tapered flotat
 
 The tour boat's `createTourBoat` scene is a larger broad displacement launch rather than a scaled motorboat or twin-float platform. Eight individually padded passenger seats sit in two banks around an aisle beneath an arched shade; the forward wheelhouse has separate framed panes, helm and roof fittings. Port rail segments leave an opening for a deck-hinged boarding gangway; side rails, navigation lenses and aft drive are named geometry. `SCENE_CATALOG` in `src/scene-catalog.mjs` registers all appearance-complete scene factories and their default dimensions; the WebGL workbench consumes it and `src/index.js` exports it alongside the separate legacy small-craft `CATALOG` (which remains hull-only). `toThreeWatercraft(createTourBoat(options))` yields the same textured Three.js group contract. These are visual fittings, not passenger-capacity or stability simulations.
 
+The tugboat's `createTugboat` scene is a compact heavy-displacement workboat, not a passenger variant. Its deep red hull carries a high glazed wheelhouse and aft working deck with radial winch drum, planted bitts, stowed hawser, fairlead, rubber belting and tire fenders. An exhaust stack, side rails, helm chair, searchlight and navigation lenses are separate named fittings. Original deterministic color/normal/roughness samples cover painted hull, rubber, rope, gelcoat, teak-tone deck and upholstery; the adapter consumes the maps. `SCENE_CATALOG.tugboat` supplies the browser demo and `src/index.js` exports the factory. Towing force, exhaust and navigation behavior are not simulated.
+
 Lewis's deduplicated request (implemented types checked; others remain planned):
 - [x] Canoe, kayak, rowboat, jonboat (earlier hull studies)
 - [x] Motorboat / motor boat (pilothouse scene)
@@ -77,7 +79,7 @@ Lewis's deduplicated request (implemented types checked; others remain planned):
 - [ ] Paddleboat
 - [ ] Raft
 - [x] Pontoon boat (two tapered buoyancy tubes, crossmembers, raised deck, upholstered lounge, rails, helm, bimini canopy and outboard)
-- [ ] Tugboat
+- [x] Tugboat (compact deep hull, high wheelhouse, towing winch/bitts/hawser, fenders, stack, rails and nav lights)
 - [ ] Ship
 - [ ] Freight ship ("freit ship")
 - [ ] Yacht

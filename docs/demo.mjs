@@ -44,6 +44,7 @@ const presets={
   jetski:{...SCENE_CATALOG.jetski,title:'A jet ski built for one or two.',description:'Closed bow, recessed footwells, padded saddle, handlebars and jet nozzle.',note:'Stylized personal watercraft, not a wake simulation.'},
   sailboat:{...SCENE_CATALOG.sailboat,title:'A sailboat with a working silhouette.',description:'A cockpit, fin keel, mast, boom, mainsail, jib and rigging.',note:'Sails do not trim or generate force.'},
   tourboat:{...SCENE_CATALOG.tourboat,title:'A covered sightseeing launch.',description:'A broad displacement hull with eight deck seats, forward glazed wheelhouse, arched shade, boarding gangway, rails and navigation lights.',note:'Detailed visual model; passenger loading, navigation and propulsion are not simulated.'},
+  tugboat:{...SCENE_CATALOG.tugboat,title:'A harbor tug built to pull.',description:'A deep workboat hull carries a high wheelhouse, rubber fenders, towing winch and hawser, bitts, stack, rails and navigation lights.',note:'Tow gear and work surfaces are visual geometry; no thrust, towing or stability simulation.'},
 };
 const sliders=['length','beam','draft'].map(id=>$('#'+id));
 function setView(next){
@@ -52,10 +53,11 @@ function setView(next){
   const center=bounds.getCenter(new THREE.Vector3());
   const size=bounds.getSize(new THREE.Vector3());
   const distance=Math.max(4.5,Math.max(size.x,size.y,size.z)*1.85);
-  const direction=(view==='side'?new THREE.Vector3(.04,.28,1):new THREE.Vector3(.58,.45,.67)).normalize();
-  const target=view==='detail'&&craft==='motorboat'?new THREE.Vector3(.45,.65,0):center;
+  const direction=(view==='side'?new THREE.Vector3(.04,.28,1):craft==='tugboat'&&view==='detail'?new THREE.Vector3(.58,.45,-.67):new THREE.Vector3(.58,.45,.67)).normalize();
+  const target=view==='detail'?(craft==='motorboat'?new THREE.Vector3(.45,.65,0):craft==='tugboat'?new THREE.Vector3(-size.x*.25,.8,0):center):center;
   controls.target.copy(target);
-  camera.position.copy(target).addScaledVector(direction,view==='detail'?Math.max(3.3,distance*.46):distance);
+  const reviewDistance=view==='detail'?Math.max(3.3,distance*(craft==='tugboat'?.35:.46)):distance;
+  camera.position.copy(target).addScaledVector(direction,reviewDistance);
   controls.autoRotate=view==='quarter';
   $('#spin-state').textContent=controls.autoRotate?'ON':'OFF';
   $('#spin').innerHTML=controls.autoRotate?'Pause rotation <span>Ⅱ</span>':'Resume rotation <span>↻</span>';
@@ -77,9 +79,9 @@ function selectCraft(next){
   if(!Object.hasOwn(presets,next))return;
   craft=next;const config=presets[craft];
   sliders.forEach((input,i)=>{
-    const large=craft==='tourboat';
-    input.min=(large?['7','2','.3']:['3','.6','.15'])[i];
-    input.max=(large?['14','4','.8']:['6.5',(['motorboat','speedboat','sailboat','pontoon'].includes(craft)?'3':'1.8'),'.45'])[i];
+    const large=craft==='tourboat',workboat=craft==='tugboat';
+    input.min=(large?['7','2','.3']:workboat?['6','2.4','.45']:['3','.6','.15'])[i];
+    input.max=(large?['14','4','.8']:workboat?['12','4.2','1']:['6.5',(['motorboat','speedboat','sailboat','pontoon'].includes(craft)?'3':'1.8'),'.45'])[i];
     input.value=config[['length','beam','draft'][i]];
   });
   $('#craft-title').textContent=config.title;$('#craft-description').textContent=config.description;$('#craft-note').textContent=config.note;

@@ -2,14 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SCENE_CATALOG} from '../src/scene-catalog.mjs';
 import {CATALOG,TYPE_KEYS} from '../src/catalog.js';
-import {SCENE_CATALOG as rootCatalog,createTourBoat as rootTourBoat} from '../src/index.js';
+import {createTugboat} from '../src/tugboat.mjs';
+import * as root from '../src/index.js';
 import {createTourBoat} from '../src/tourboat.mjs';
 
 test('detailed Three scene catalog includes the tour boat without changing legacy small-craft keys',()=>{
-  assert.deepEqual(Object.keys(SCENE_CATALOG),['motorboat','speedboat','pontoon','jetski','sailboat','tourboat']);
+  assert.deepEqual(Object.keys(SCENE_CATALOG),['motorboat','speedboat','pontoon','jetski','sailboat','tourboat','tugboat']);
   assert.equal(SCENE_CATALOG.tourboat.factory,createTourBoat);
-  assert.equal(rootCatalog,SCENE_CATALOG);
-  assert.equal(rootTourBoat,createTourBoat);
+  assert.equal(SCENE_CATALOG.tugboat.factory,createTugboat);
+  assert.equal(root.SCENE_CATALOG,SCENE_CATALOG);
+  assert.equal(root.createTourBoat,createTourBoat);
+  assert.equal(root.createTugboat,createTugboat);
   assert.ok(SCENE_CATALOG.tourboat.length>SCENE_CATALOG.motorboat.length);
   assert.equal(TYPE_KEYS.length,Object.keys(CATALOG).length);
   assert.ok(!TYPE_KEYS.includes('tourboat'),'legacy hull-only catalog is intentionally separate');
