@@ -4,11 +4,7 @@ import { createCanoeHull } from './src/canoe.mjs';
 import { createKayakHull } from './src/kayak.mjs';
 import { createRowboatHull } from './src/rowboat.mjs';
 import { createJonboatHull } from './src/jonboat.mjs';
-import { createMotorboat } from './src/motorboat.mjs';
-import { createSpeedboat } from './src/speedboat.mjs';
-import { createPontoon } from './src/pontoon.mjs';
-import { createJetSki } from './src/jetski.mjs';
-import { createSailboat } from './src/sailboat.mjs';
+import { SCENE_CATALOG } from './src/scene-catalog.mjs';
 import { toThreeWatercraft } from './src/three.mjs';
 import { marineMaterials } from './src/scene.mjs';
 
@@ -42,11 +38,12 @@ const presets={
   kayak:{factory:createKayakHull,length:3.6,beam:.62,draft:.18,stations:16,title:'A kayak, with room to paddle.',description:'A raised deck around a real cockpit opening.',note:'Visual geometry, not water physics.'},
   rowboat:{factory:createRowboatHull,length:4.2,beam:1.4,draft:.32,stations:12,title:'A rowboat, broad and open.',description:'A pointed bow, transom and two seats.',note:'Seats and hull are visual geometry.'},
   jonboat:{factory:createJonboatHull,length:4,beam:1.5,draft:.25,stations:10,title:'A jonboat, flat and practical.',description:'Flat bottom, squared ends and open interior.',note:'Not a loading or flotation simulation.'},
-  motorboat:{factory:createMotorboat,length:6,beam:2.2,draft:.35,stations:16,title:'A motorboat with a pilothouse.',description:'Sculpted chine hull, deck, upholstered seating, helm, integrated cabin glazing and roof, rails and propulsion detail.',note:'Real Three.js geometry and lit materials; stylized, with no propulsion or buoyancy simulation.'},
-  speedboat:{factory:createSpeedboat,length:6.2,beam:2.1,draft:.28,stations:20,title:'A low, open speedboat.',description:'A hard-chine planing V carries a closed foredeck, fitted cockpit, curved framed windscreen, bucket seats, aft bench, grab rails and sterndrive.',note:'Textured WebGL asset; planing and propulsion are not physically simulated.'},
-  pontoon:{factory:createPontoon,length:5.5,beam:2.4,draft:.33,stations:16,title:'A pontoon on twin floats.',description:'Two tapered flotation tubes support an open deck, upholstered lounge and side seating, rails, helm, bimini canopy and aft outboard.',note:'Visual buoyancy tubes and equipment; no load or stability simulation.'},
-  jetski:{factory:createJetSki,length:3.2,beam:1.15,draft:.2,stations:16,title:'A jet ski built for one or two.',description:'Closed bow, recessed footwells, padded saddle, handlebars and jet nozzle.',note:'Stylized personal watercraft, not a wake simulation.'},
-  sailboat:{factory:createSailboat,length:5.2,beam:1.7,draft:.3,stations:16,title:'A sailboat with a working silhouette.',description:'A cockpit, fin keel, mast, boom, mainsail, jib and rigging.',note:'Sails do not trim or generate force.'},
+  motorboat:{...SCENE_CATALOG.motorboat,title:'A motorboat with a pilothouse.',description:'Sculpted chine hull, deck, upholstered seating, helm, integrated cabin glazing and roof, rails and propulsion detail.',note:'Real Three.js geometry and lit materials; stylized, with no propulsion or buoyancy simulation.'},
+  speedboat:{...SCENE_CATALOG.speedboat,title:'A low, open speedboat.',description:'A hard-chine planing V carries a closed foredeck, fitted cockpit, curved framed windscreen, bucket seats, aft bench, grab rails and sterndrive.',note:'Textured WebGL asset; planing and propulsion are not physically simulated.'},
+  pontoon:{...SCENE_CATALOG.pontoon,title:'A pontoon on twin floats.',description:'Two tapered flotation tubes support an open deck, upholstered lounge and side seating, rails, helm, bimini canopy and aft outboard.',note:'Visual buoyancy tubes and equipment; no load or stability simulation.'},
+  jetski:{...SCENE_CATALOG.jetski,title:'A jet ski built for one or two.',description:'Closed bow, recessed footwells, padded saddle, handlebars and jet nozzle.',note:'Stylized personal watercraft, not a wake simulation.'},
+  sailboat:{...SCENE_CATALOG.sailboat,title:'A sailboat with a working silhouette.',description:'A cockpit, fin keel, mast, boom, mainsail, jib and rigging.',note:'Sails do not trim or generate force.'},
+  tourboat:{...SCENE_CATALOG.tourboat,title:'A covered sightseeing launch.',description:'A broad displacement hull with eight deck seats, forward glazed wheelhouse, arched shade, boarding gangway, rails and navigation lights.',note:'Detailed visual model; passenger loading, navigation and propulsion are not simulated.'},
 };
 const sliders=['length','beam','draft'].map(id=>$('#'+id));
 function setView(next){
@@ -79,7 +76,12 @@ function rebuild(){
 function selectCraft(next){
   if(!Object.hasOwn(presets,next))return;
   craft=next;const config=presets[craft];
-  sliders.forEach((input,i)=>{input.max=i===1?(['motorboat','speedboat','sailboat','pontoon'].includes(craft)?'3':'1.8'):'6.5';input.value=config[['length','beam','draft'][i]];});
+  sliders.forEach((input,i)=>{
+    const large=craft==='tourboat';
+    input.min=(large?['7','2','.3']:['3','.6','.15'])[i];
+    input.max=(large?['14','4','.8']:['6.5',(['motorboat','speedboat','sailboat','pontoon'].includes(craft)?'3':'1.8'),'.45'])[i];
+    input.value=config[['length','beam','draft'][i]];
+  });
   $('#craft-title').textContent=config.title;$('#craft-description').textContent=config.description;$('#craft-note').textContent=config.note;
   $('#craft-number').textContent=String(Object.keys(presets).indexOf(craft)+1).padStart(2,'0');
   $('#craft-label').textContent=`/ ${craft.toUpperCase()}`;

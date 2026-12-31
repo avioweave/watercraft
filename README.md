@@ -64,13 +64,15 @@ The speedboat is a distinct low, hard-chine planing V-hull with an open aft cock
 
 The pontoon's `createPontoon` scene uses two independently lofted tapered flotation tubes with a real open center channel and crossmembers below a textured raised deck. Lounge seating, a deck-rooted helm, perimeter rails, four canopy posts with a curved fabric bimini, and an aft outboard remain separate named components. It shares the same `toThreeWatercraft` adapter and remains a visual asset without buoyancy/stability simulation.
 
+The tour boat's `createTourBoat` scene is a larger broad displacement launch rather than a scaled motorboat or twin-float platform. Eight individually padded passenger seats sit in two banks around an aisle beneath an arched shade; the forward wheelhouse has separate framed panes, helm and roof fittings. Port rail segments leave an opening for a deck-hinged boarding gangway; side rails, navigation lenses and aft drive are named geometry. `SCENE_CATALOG` in `src/scene-catalog.mjs` registers all appearance-complete scene factories and their default dimensions; the WebGL workbench consumes it and `src/index.js` exports it alongside the separate legacy small-craft `CATALOG` (which remains hull-only). `toThreeWatercraft(createTourBoat(options))` yields the same textured Three.js group contract. These are visual fittings, not passenger-capacity or stability simulations.
+
 Lewis's deduplicated request (implemented types checked; others remain planned):
 - [x] Canoe, kayak, rowboat, jonboat (earlier hull studies)
 - [x] Motorboat / motor boat (pilothouse scene)
 - [x] Jet ski / personal watercraft (closed foredeck, footwells, saddle, handlebars, jet outlet)
 - [x] Sailboat (cockpit, keel, mast, boom, main and jib sailcloth, stays)
 - [x] Speedboat (low planing V, open cockpit, curved framed windscreen, bucket seats, aft bench, grab rails, sterndrive)
-- [ ] Tour boat
+- [x] Tour boat (broad displacement launch, eight passenger seats, walkable deck, glazed wheelhouse, canopy, boarding gangway, rails and navigation lights)
 - [ ] Surfboard
 - [ ] Paddleboat
 - [ ] Raft

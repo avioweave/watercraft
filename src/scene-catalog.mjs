@@ -1,0 +1,16 @@
+// Appearance-complete component scenes, separate from the legacy hull-only CATALOG.
+// Each factory yields the same source-space scene contract for toThreeWatercraft().
+import {createMotorboat} from './motorboat.mjs';
+import {createSpeedboat} from './speedboat.mjs';
+import {createPontoon} from './pontoon.mjs';
+import {createJetSki} from './jetski.mjs';
+import {createSailboat} from './sailboat.mjs';
+import {createTourBoat} from './tourboat.mjs';
+export const SCENE_CATALOG=Object.freeze({
+  motorboat:Object.freeze({factory:createMotorboat,length:6,beam:2.2,draft:.35,stations:16}),
+  speedboat:Object.freeze({factory:createSpeedboat,length:6.2,beam:2.1,draft:.28,stations:20}),
+  pontoon:Object.freeze({factory:createPontoon,length:5.5,beam:2.4,draft:.33,stations:16}),
+  jetski:Object.freeze({factory:createJetSki,length:3.2,beam:1.15,draft:.2,stations:16}),
+  sailboat:Object.freeze({factory:createSailboat,length:5.2,beam:1.7,draft:.3,stations:16}),
+  tourboat:Object.freeze({factory:createTourBoat,length:11.4,beam:3.2,draft:.55,stations:24}),
+});
