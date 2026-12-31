@@ -50,6 +50,8 @@ Equipment and behavior from the vision below remain future work.
 - **Rowboat** — `createRowboatHull` from `src/rowboat.mjs`: open, broad hull with a pointed bow, closed stern transom and two transverse seats. Defaults: 4.2 m length, 1.4 m beam, 0.32 m draft, 12 stations.
 - **Jonboat** — `createJonboatHull` from `src/jonboat.mjs`: shallow open hull with flat floor and squared ends. Defaults: 4 m length, 1.5 m beam, 0.25 m draft, 10 stations.
 
+The parallel catalog API (`src/index.js`) also offers five baseline scene labels: Canoe, Kayak (sit-in), Kayak (sit-on-top), Johnboat, and Rowboat. These are separate from the detailed motorboat, jet ski and sailboat scene builders below.
+
 All return `vertices`, `triangles`, and port/starboard `gunwales`; the kayak also returns `cockpit` edge indices, and the rowboat returns `seats` index pairs. The demo lets you switch types and adjust hull dimensions. This remains visual geometry, not water physics. Equipment and behavior remain future work.
 
 ## Working scenes and requested craft
