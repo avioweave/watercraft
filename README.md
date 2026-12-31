@@ -34,14 +34,15 @@ after source/icon changes, then `npm test` (Node's built-in test runner) before
 committing. No package install or external rendering engine is needed.
 
 This is visual geometry, **not** a buoyancy, water-current, or paddling simulation.
-Rowboats, jonboats, equipment and behavior from the vision below remain future work.
+Jonboats, equipment and behavior from the vision below remain future work.
 
 ## Working hulls
 
 - **Canoe** — `createCanoeHull` from `src/canoe.mjs`: open-top, five-point cross sections.
 - **Sit-in kayak** — `createKayakHull` from `src/kayak.mjs`: narrower hull with a raised two-panel deck and an open elliptical cockpit. Defaults: 3.6 m length, 0.62 m beam, 0.18 m draft, 16 stations; `cockpitLength` and `cockpitBeam` are adjustable API parameters.
+- **Rowboat** — `createRowboatHull` from `src/rowboat.mjs`: open, broad hull with a pointed bow, closed stern transom and two transverse seats. Defaults: 4.2 m length, 1.4 m beam, 0.32 m draft, 12 stations.
 
-Both return `vertices`, `triangles`, and port/starboard `gunwales`; the kayak also returns `cockpit` edge indices. The demo lets you switch types and adjust hull dimensions. This remains visual geometry, not water physics. Rowboats, jonboats and behavior remain future work.
+All return `vertices`, `triangles`, and port/starboard `gunwales`; the kayak also returns `cockpit` edge indices, and the rowboat returns `seats` index pairs. The demo lets you switch types and adjust hull dimensions. This remains visual geometry, not water physics. Jonboats and behavior remain future work.
 
 ## Vision
 

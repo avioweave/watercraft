@@ -1,5 +1,6 @@
 import { createCanoeHull } from './src/canoe.mjs';
 import { createKayakHull } from './src/kayak.mjs';
+import { createRowboatHull } from './src/rowboat.mjs';
 
 const canvas = document.querySelector('#scene');
 const ctx = canvas.getContext('2d');
@@ -14,6 +15,8 @@ const presets = {
     title: 'A canoe, shaped in code.', description: 'Adjust the proportions and turn the model. This open-top mesh is generated here in your browser.', note: 'An open-top visual hull—not a buoyancy or paddling simulation.' },
   kayak: { length: 3.6, beam: 0.62, draft: 0.18, stations: 16, factory: createKayakHull,
     title: 'A kayak, with room to paddle.', description: 'A narrower hull carries a raised deck around an open cockpit. Change its proportions or turn it to inspect the shape.', note: 'The cockpit is a real opening in the deck mesh. This is visual geometry, not water physics.' },
+  rowboat: { length: 4.2, beam: 1.4, draft: 0.32, stations: 12, factory: createRowboatHull,
+    title: 'A rowboat, broad and open.', description: 'A pointed bow, broad transom and two seats give this open hull room for a pair of rowers.', note: 'A visual hull and seats—not an oar or water simulation.' },
 };
 let lastFrame = 0;
 
@@ -34,7 +37,7 @@ function selectCraft(next) {
   document.querySelector('#craft-title').textContent = config.title;
   document.querySelector('#craft-description').textContent = config.description;
   document.querySelector('#craft-note').textContent = config.note;
-  document.querySelector('#craft-number').textContent = craft === 'canoe' ? '01' : '02';
+  document.querySelector('#craft-number').textContent = String(Object.keys(presets).indexOf(craft) + 1).padStart(2, '0');
   document.querySelector('#craft-label').textContent = `/ ${craft.toUpperCase()}`;
   canvas.setAttribute('aria-label', `Rotating procedural ${craft} hull`);
   for (const button of document.querySelectorAll('[data-craft]')) {
@@ -126,6 +129,15 @@ function draw(time) {
     ctx.lineTo(b[0], b[1]);
     ctx.strokeStyle = '#c9b994';
     ctx.lineWidth = 8;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+  }
+  for (const [port, starboard] of hull.seats || []) {
+    ctx.beginPath();
+    ctx.moveTo(camera[port][0], camera[port][1]);
+    ctx.lineTo(camera[starboard][0], camera[starboard][1]);
+    ctx.strokeStyle = '#c9b994';
+    ctx.lineWidth = 10;
     ctx.lineCap = 'round';
     ctx.stroke();
   }
