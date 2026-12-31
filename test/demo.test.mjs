@@ -7,7 +7,7 @@ const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf
 test('published docs demo uses a self-contained mirror of the real hull module', () => {
   const html = read('docs/index.html');
   assert.match(html, /<canvas\b/);
-  assert.match(html, /<script type="module" src="\.\/demo\.mjs"/);
+  assert.match(html, /<script type="module" src="\.\/demo\.mjs\?v=webgl-fit"/);
   assert.match(html, /href="\.\/icon\.svg"/);
   assert.equal(read('docs/icon.svg'), read('icon.svg'));
   assert.match(read('docs/demo.mjs'), /from '\.\/src\/canoe\.mjs'/);
