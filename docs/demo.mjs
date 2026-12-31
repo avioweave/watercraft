@@ -1,4 +1,5 @@
 import { createCanoeHull } from './src/canoe.mjs';
+import { createKayakHull } from './src/kayak.mjs';
 
 const canvas = document.querySelector('#scene');
 const ctx = canvas.getContext('2d');
@@ -7,15 +8,41 @@ const spinButton = document.querySelector('#spin');
 let yaw = 0.62;
 let spinning = true;
 let hull;
+let craft = 'canoe';
+const presets = {
+  canoe: { length: 4.8, beam: 0.9, draft: 0.3, stations: 12, factory: createCanoeHull,
+    title: 'A canoe, shaped in code.', description: 'Adjust the proportions and turn the model. This open-top mesh is generated here in your browser.', note: 'An open-top visual hull—not a buoyancy or paddling simulation.' },
+  kayak: { length: 3.6, beam: 0.62, draft: 0.18, stations: 16, factory: createKayakHull,
+    title: 'A kayak, with room to paddle.', description: 'A narrower hull carries a raised deck around an open cockpit. Change its proportions or turn it to inspect the shape.', note: 'The cockpit is a real opening in the deck mesh. This is visual geometry, not water physics.' },
+};
 let lastFrame = 0;
 
 function rebuild() {
   const [length, beam, draft] = sliders.map((input) => Number(input.value));
-  hull = createCanoeHull({ length, beam, draft });
+  hull = presets[craft].factory({ length, beam, draft, stations: presets[craft].stations });
+  document.querySelector('#stations').textContent = presets[craft].stations;
   document.querySelector('#length-value').value = `${length.toFixed(1)} m`;
   document.querySelector('#beam-value').value = `${beam.toFixed(2)} m`;
   document.querySelector('#draft-value').value = `${draft.toFixed(2)} m`;
   document.querySelector('#faces').textContent = hull.triangles.length;
+}
+
+function selectCraft(next) {
+  craft = next;
+  const config = presets[craft];
+  sliders.forEach((input, i) => { input.value = config[['length', 'beam', 'draft'][i]]; });
+  document.querySelector('#craft-title').textContent = config.title;
+  document.querySelector('#craft-description').textContent = config.description;
+  document.querySelector('#craft-note').textContent = config.note;
+  document.querySelector('#craft-number').textContent = craft === 'canoe' ? '01' : '02';
+  document.querySelector('#craft-label').textContent = `/ ${craft.toUpperCase()}`;
+  canvas.setAttribute('aria-label', `Rotating procedural ${craft} hull`);
+  for (const button of document.querySelectorAll('[data-craft]')) {
+    const active = button.dataset.craft === craft;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  }
+  rebuild();
 }
 
 function resize() {
@@ -72,6 +99,17 @@ function draw(time) {
     ctx.stroke();
   }
   ctx.restore();
+  if (hull.cockpit?.port.length) {
+    const outline = [...hull.cockpit.port, ...hull.cockpit.starboard.toReversed()];
+    ctx.beginPath();
+    outline.forEach((index, i) => i ? ctx.lineTo(camera[index][0], camera[index][1]) : ctx.moveTo(camera[index][0], camera[index][1]));
+    ctx.closePath();
+    ctx.fillStyle = '#092a39';
+    ctx.fill();
+    ctx.strokeStyle = '#d4e7da';
+    ctx.lineWidth = 5;
+    ctx.stroke();
+  }
   for (const [side, indices] of Object.entries(hull.gunwales)) {
     ctx.beginPath();
     indices.forEach((index, i) => i ? ctx.lineTo(camera[index][0], camera[index][1]) : ctx.moveTo(camera[index][0], camera[index][1]));
@@ -80,7 +118,7 @@ function draw(time) {
     ctx.lineJoin = 'round';
     ctx.stroke();
   }
-  for (const ring of [3, 7]) {
+  if (craft === 'canoe') for (const ring of [3, 7]) {
     const a = camera[2 + ring * 5];
     const b = camera[6 + ring * 5];
     ctx.beginPath();
@@ -95,6 +133,9 @@ function draw(time) {
 }
 
 for (const input of sliders) input.addEventListener('input', rebuild);
+for (const button of document.querySelectorAll('[data-craft]')) {
+  button.addEventListener('click', () => selectCraft(button.dataset.craft));
+}
 spinButton.addEventListener('click', () => {
   spinning = !spinning;
   spinButton.innerHTML = spinning ? 'Pause rotation <span>Ⅱ</span>' : 'Resume rotation <span>↻</span>';
@@ -116,6 +157,6 @@ canvas.addEventListener('pointermove', (event) => {
 canvas.addEventListener('pointerup', () => { previousX = undefined; });
 canvas.addEventListener('pointercancel', () => { previousX = undefined; });
 new ResizeObserver(resize).observe(canvas);
-rebuild();
+selectCraft('canoe');
 resize();
 requestAnimationFrame(draw);
