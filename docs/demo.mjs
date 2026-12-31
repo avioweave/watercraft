@@ -1,12 +1,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { createCanoeHull } from './src/canoe.mjs';
-import { createKayakHull } from './src/kayak.mjs';
-import { createRowboatHull } from './src/rowboat.mjs';
-import { createJonboatHull } from './src/jonboat.mjs';
+import { createSmallCraftScene } from './src/small-craft-scene.mjs';
 import { SCENE_CATALOG } from './src/scene-catalog.mjs';
 import { toThreeWatercraft } from './src/three.mjs';
-import { marineMaterials } from './src/scene.mjs';
 
 const $ = selector => document.querySelector(selector);
 const canvas = $('#scene');
@@ -34,10 +30,10 @@ const query=new URLSearchParams(location.search);
 let view=['quarter','side','detail'].includes(query.get('view'))?query.get('view'):'quarter';
 let craft='motorboat';
 const presets={
-  canoe:{factory:createCanoeHull,length:4.8,beam:.9,draft:.3,stations:12,title:'A canoe, shaped in code.',description:'An open five-section canoe hull.',note:'An open-top visual hull, not a paddling simulation.'},
-  kayak:{factory:createKayakHull,length:3.6,beam:.62,draft:.18,stations:16,title:'A kayak, with room to paddle.',description:'A raised deck around a real cockpit opening.',note:'Visual geometry, not water physics.'},
-  rowboat:{factory:createRowboatHull,length:4.2,beam:1.4,draft:.32,stations:12,title:'A rowboat, broad and open.',description:'A pointed bow, transom and two seats.',note:'Seats and hull are visual geometry.'},
-  jonboat:{factory:createJonboatHull,length:4,beam:1.5,draft:.25,stations:10,title:'A jonboat, flat and practical.',description:'Flat bottom, squared ends and open interior.',note:'Not a loading or flotation simulation.'},
+  canoe:{factory:o=>createSmallCraftScene('canoe',o),length:4.8,beam:.9,draft:.3,stations:12,title:'A canoe, shaped in code.',description:'Open fitted liner, two thwarts and a dry floor.',note:'Visual hull, not paddling or buoyancy simulation.'},
+  kayak:{factory:o=>createSmallCraftScene('kayak',o),length:3.6,beam:.62,draft:.18,stations:16,title:'A kayak, with room to paddle.',description:'A closed deck around an open coamed cockpit and fitted seat.',note:'Visual geometry, not water physics.'},
+  rowboat:{factory:o=>createSmallCraftScene('rowboat',o),length:4.2,beam:1.4,draft:.32,stations:12,title:'A rowboat, broad and open.',description:'Raised hull sides, dry liner, floor and two rowing seats.',note:'Seats and hull are visual geometry; no rowing forces.'},
+  jonboat:{factory:o=>createSmallCraftScene('jonboat',o),length:4,beam:1.5,draft:.25,stations:10,title:'A jonboat, flat and practical.',description:'Shallow open hull with fitted liner, floor and bench seats.',note:'Not a loading or flotation simulation.'},
   motorboat:{...SCENE_CATALOG.motorboat,title:'A motorboat with a pilothouse.',description:'Sculpted chine hull, deck, upholstered seating, helm, integrated cabin glazing and roof, rails and propulsion detail.',note:'Real Three.js geometry and lit materials; stylized, with no propulsion or buoyancy simulation.'},
   speedboat:{...SCENE_CATALOG.speedboat,title:'A low, open speedboat.',description:'A hard-chine planing V carries a closed foredeck, fitted cockpit, curved framed windscreen, bucket seats, aft bench, grab rails and sterndrive.',note:'Textured WebGL asset; planing and propulsion are not physically simulated.'},
   pontoon:{...SCENE_CATALOG.pontoon,title:'A pontoon on twin floats.',description:'Two tapered flotation tubes support an open deck, upholstered lounge and side seating, rails, helm, bimini canopy and aft outboard.',note:'Visual buoyancy tubes and equipment; no load or stability simulation.'},
@@ -66,8 +62,9 @@ function setView(next){
 }
 function rebuild(){
   const [length,beam,draft]=sliders.map(input=>Number(input.value));
+  water.position.y=['canoe','kayak','rowboat','jonboat'].includes(craft)?-Math.max(draft+.1,.55):-.02;
   const raw=presets[craft].factory({length,beam,draft,stations:presets[craft].stations});
-  const model=raw.materials?raw:{...raw,faceMaterials:raw.triangles.map(t=>t.map(i=>raw.vertices[i][2]).reduce((a,b)=>a+b,0)/3<-.13?'bottom':'gelcoat'),materials:marineMaterials,components:{hull:raw.triangles.map((_,i)=>i)}};
+  const model=raw;
   if(current){scene.remove(current);current.traverse(obj=>obj.geometry?.dispose());for(const m of new Set(current.children.map(obj=>obj.material))){for(const key of ['map','normalMap','roughnessMap'])m?.[key]?.dispose();m?.dispose();}}
   current=toThreeWatercraft(model);scene.add(current);
   $('#stations').textContent=presets[craft].stations;
