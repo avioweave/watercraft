@@ -25,6 +25,27 @@ test('houseboat cabin furnishings cull off deck and at distance without removing
  assert.ok(part(g,'cabin-wall').length);
  for(const l of generateWatercraftLOD({type:'houseboat',interior:'near'}).levels.slice(1))assert.equal(part(l.object,'berth').length,0);
 });
+test('houseboat furnishings are recognizable and human-scaled rather than slabs',()=>{
+ const g=generateDetailedWatercraft({type:'houseboat',interior:'near'});
+ for(const name of ['berth-mattress','berth-pillow','galley-cabinet-door','galley-sink','galley-burner','helm-seat-cushion','helm-seat-back','helm-display','helm-control','dinette-cushion'])assert.ok(part(g,name).length,name);
+ const bounds=name=>new THREE.Box3().setFromObject(part(g,name)[0]).getSize(new THREE.Vector3());
+ assert.ok(bounds('helm-seat-cushion').x>.4&&bounds('helm-seat-cushion').x<.9);
+ assert.ok(bounds('berth-mattress').x>1.7);
+ const galleyBounds=new THREE.Box3().setFromObject(part(g,'galley')[0]);
+ assert.ok(galleyBounds.min.x>-1.5,'galley is visible ahead of the aft cabin camera');
+ const back=new THREE.Box3().setFromObject(part(g,'helm-seat-back')[0]);
+ assert.ok(back.max.y<1.75,'helm seat back stays below the wheel sightline');
+});
+test('aft boarding to helm retains a person-width clear central passage and unobstructed doorway',()=>{
+ for(const length of [8,10,13])for(const beam of [3,3.6,4.5]){
+  const g=generateDetailedWatercraft({type:'houseboat',length,beam,interior:'near'});
+  const room=g.getObjectByName('houseboat-room');
+  const corridor=new THREE.Box3(new THREE.Vector3(-length/2+1.7,.81,-.53),new THREE.Vector3(length/2-2.85,2.48,.53));
+  room.traverse(o=>{if(o.isMesh){const bounds=new THREE.Box3().setFromObject(o);assert.equal(bounds.intersectsBox(corridor),false,`${length}m × ${beam}m: ${o.userData.component} obstructs the aisle`);}});
+ }
+ const g=generateDetailedWatercraft({type:'houseboat',interior:'near'});
+ for(const z of [-.43,0,.43])for(const y of [.88,1.4,2.2])for(const name of ['cabin-wall','cabin-window','transom'])assert.equal(hits(g,name,[-5.25,y,z],[-2.95,y,z]).length,0,`${name} blocks route ${y} ${z}`);
+});
 test('houseboat removable motor and light fittings are explicit',()=>{
  const bare=createHouseboat({outboards:0}),fitted=createHouseboat({outboards:1});
  assert.equal(bare.outboards.length,0);assert.equal(fitted.outboards.length,1);

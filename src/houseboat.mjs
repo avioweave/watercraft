@@ -5,7 +5,7 @@ import {addSideLight,addWhiteLight,addOutboards} from './fittings.mjs';
 // Single-level cabin: there is no below-deck room or fictitious stairwell.
 export function createHouseboat({length=10,beam=3.6,draft=.48,stations=24,outboards=1,interior='hidden'}={}){
  if(!Number.isFinite(length)||length<8||length>13||!Number.isFinite(beam)||beam<3||beam>4.5||!Number.isFinite(draft)||draft<.3||draft>.8||!Number.isInteger(stations)||stations<8||stations>128||![0,1].includes(outboards)||!['hidden','near','auto'].includes(interior))throw new RangeError('Invalid houseboat dimensions or options');
- const materials={...marineMaterials,housePaint:{color:'#ece2cb',roughness:.57,finish:'warm painted cabin'},trim:{color:'#285e62',roughness:.48,finish:'marine accent paint'},rubber:{color:'#333f42',roughness:.9,finish:'rubbing strake'},wood:{color:'#97704e',roughness:.72,finish:'finished joinery'},portLens:{color:'#c84e48',roughness:.22,emissive:'#5c1719',emissiveIntensity:.3},starboardLens:{color:'#49a17a',roughness:.22,emissive:'#1a4835',emissiveIntensity:.3},whiteLens:{color:'#f4e9ce',roughness:.2,emissive:'#e1d3ad',emissiveIntensity:.3},outboardPaint:{color:'#323e44',roughness:.42,finish:'outboard cowling'}};
+ const materials={...marineMaterials,housePaint:{color:'#ece2cb',roughness:.57,finish:'warm painted cabin'},trim:{color:'#285e62',roughness:.48,finish:'marine accent paint'},rubber:{color:'#333f42',roughness:.9,finish:'rubbing strake'},wood:{color:'#97704e',roughness:.72,finish:'finished joinery'},joinery:{color:'#bc9568',roughness:.68,finish:'cabinet fronts'},linen:{color:'#e6d9bf',roughness:.86,finish:'berth linen'},cushion:{color:'#547c79',roughness:.85,finish:'marine vinyl cushions'},counter:{color:'#d2c7ad',roughness:.46,finish:'solid-surface counter'},portLens:{color:'#c84e48',roughness:.22,emissive:'#5c1719',emissiveIntensity:.3},starboardLens:{color:'#49a17a',roughness:.22,emissive:'#1a4835',emissiveIntensity:.3},whiteLens:{color:'#f4e9ce',roughness:.2,emissive:'#e1d3ad',emissiveIntensity:.3},outboardPaint:{color:'#323e44',roughness:.42,finish:'outboard cowling'}};
  const {scene,face,quad,box,tube}=createScene(materials),stern=-length/2,bow=length/2,half=beam/2,floor=.76,houseA=stern+1.6,houseB=bow-1.8,houseY=half-.44,wallTop=2.92,roof=3.07,door=.58;
  const width=x=>{const t=(x-stern)/length;return half*(.86+.14*Math.sin(Math.PI*t))*Math.max(.32,Math.pow(Math.min(1,(1-t)/.18),.44));};
  const sheer=x=>.98+.12*Math.pow((x-stern)/length,2);
@@ -71,22 +71,50 @@ export function createHouseboat({length=10,beam=3.6,draft=.48,stations=24,outboa
  for(const x of [ra,rb]){
   for(const side of [-1,1])quad([x,0,roof+.04],[x,side*ry,roof-.12],[x,side*ry,roof],[x,0,roof+.16],'trim','roof-fascia');
  }
- // Wheelhouse helm and seated lookout do not obstruct the central door-to-bow aisle.
- box([houseB-.52,.48,floor],[houseB-.10,houseY-.16,1.55],'wood','helm');
- box([houseB-.52,.49,1.54],[houseB-.11,houseY-.17,1.58],'shadow','helm');
+ // Permanent helm faces aft, with a legible dark display and small reachable controls.
+ box([houseB-.52,.65,floor],[houseB-.10,houseY-.12,1.52],'wood','helm');
+ box([houseB-.52,.65,1.52],[houseB-.11,houseY-.13,1.58],'counter','helm');
+ box([houseB-.47,.76,1.585],[houseB-.28,1.15,1.60],'shadow','helm-display');
+ for(const y of [.79,.94,1.09])box([houseB-.46,y,1.603],[houseB-.43,y+.025,1.609],'metal','helm-control');
  const c=[houseB-.72,.96,1.73],r=.23;
  tube([houseB-.43,.96,1.55],c,.022,'metal','helm-wheel');
  for(let i=0;i<12;i++){const point=a=>[c[0],c[1]+r*Math.cos(a),c[2]+r*Math.sin(a)];tube(point(i*Math.PI/6),point((i+1)*Math.PI/6),.012,'metal','helm-wheel');if(i%3===0)tube(c,point(i*Math.PI/6),.01,'metal','helm-wheel');}
- const room=['berth','galley','cabin-seat','table'];scene.interiorComponents=room;
+ const room=['berth','berth-mattress','berth-pillow','galley','galley-cabinet-door','galley-sink','galley-burner','galley-handle','galley-faucet','cabin-seat','dinette-cushion','dinette-back','table','helm-seat','helm-seat-cushion','helm-seat-back'];scene.interiorComponents=room;
  if(interior!=='hidden'){
-  box([houseB-2.45,-houseY+.12,floor],[houseB-.35,-.57,floor+.30],'wood','berth');
-  box([houseB-2.40,-houseY+.16,floor+.30],[houseB-.39,-.61,floor+.43],'upholstery','berth');
-  box([houseA+.36,.67,floor],[houseA+1.66,houseY-.10,1.52],'wood','galley');
-  box([houseA+.40,.70,1.52],[houseA+1.62,houseY-.13,1.58],'metal','galley');
-  box([houseA+1.84,.71,floor],[houseA+2.72,houseY-.12,1.20],'wood','cabin-seat');
-  box([houseA+1.84,.71,1.20],[houseA+2.72,houseY-.12,1.29],'upholstery','cabin-seat');
-  box([houseA+2.90,-.08,floor],[houseA+3.0,.08,1.39],'wood','table');
-  box([houseA+2.61,-.41,1.39],[houseA+3.30,.41,1.45],'wood','table');
+  // Port-side berth, well clear of the central standing and boarding aisle.
+  box([houseB-2.38,-houseY+.10,floor],[houseB-.31,-.57,1.05],'wood','berth');
+  box([houseB-2.34,-houseY+.14,1.05],[houseB-.35,-.61,1.18],'linen','berth-mattress');
+  box([houseB-2.27,-houseY+.18,1.18],[houseB-1.92,-.68,1.27],'cushion','berth-pillow');
+  box([houseB-1.87,-houseY+.18,1.18],[houseB-1.52,-.68,1.27],'cushion','berth-pillow');
+  // Starboard galley: contrasting cabinet fronts, divided drawers, sink and hob.
+  const ga=houseB-2.94,gb=houseB-1.67;
+  box([ga,.64,floor],[gb,houseY-.08,1.44],'wood','galley');
+  box([ga-.02,.62,1.44],[gb+.02,houseY-.06,1.51],'counter','galley');
+  for(let i=0;i<3;i++){
+   const a=ga+.05+i*(gb-ga-.1)/3,b=ga+.03+(i+1)*(gb-ga-.1)/3;
+   box([a,.614,.87],[b,.629,1.35],'joinery','galley-cabinet-door');
+   tube([(a+b)/2,.603,1.27],[(a+b)/2,.603,1.33],.01,'metal','galley-handle');
+  }
+  box([ga+.13,.69,1.512],[ga+.54,1.12,1.517],'shadow','galley-sink');
+  box([ga+.17,.73,1.519],[ga+.50,1.08,1.524],'metal','galley-sink');
+  tube([ga+.37,1.13,1.52],[ga+.37,1.13,1.67],.013,'metal','galley-faucet');
+  tube([ga+.37,1.13,1.67],[ga+.37,.98,1.67],.013,'metal','galley-faucet');
+  for(const x of [gb-.46,gb-.22])for(const y of [.83,1.10]){
+   const p=a=>[x+.07*Math.cos(a),y+.07*Math.sin(a),1.525];
+   for(let i=0;i<12;i++)tube(p(i*Math.PI/6),p((i+1)*Math.PI/6),.008,'shadow','galley-burner');
+  }
+  // A compact port dinette is beside, not across, the straight passage.
+  box([houseA+.32,-houseY+.09,floor],[houseA+1.55,-.70,1.12],'wood','cabin-seat');
+  box([houseA+.36,-houseY+.12,1.12],[houseA+1.51,-.72,1.22],'cushion','dinette-cushion');
+  box([houseA+.36,-houseY+.12,1.19],[houseA+1.51,-houseY+.27,1.63],'cushion','dinette-back');
+  box([houseA+1.82,-.87,floor],[houseA+1.94,-.74,1.26],'wood','table');
+  box([houseA+1.66,-1.12,1.26],[houseA+2.14,-.58,1.33],'counter','table');
+  // Pedestal helm chair with a seat and a raised back, sized for one operator.
+  box([houseB-1.39,.80,floor],[houseB-1.22,1.04,1.19],'metal','helm-seat');
+  box([houseB-1.57,.67,1.19],[houseB-.99,1.25,1.29],'wood','helm-seat');
+  box([houseB-1.54,.70,1.29],[houseB-1.02,1.22,1.39],'cushion','helm-seat-cushion');
+  box([houseB-1.59,.70,1.29],[houseB-1.49,1.22,1.71],'wood','helm-seat');
+  box([houseB-1.605,.73,1.39],[houseB-1.59,1.19,1.69],'cushion','helm-seat-back');
  }
  // Small mounted lenses, distinct from their low-power emissive layers.
  for(const side of [-1,1])addSideLight({face,quad},[houseB-.26,side*(houseY+.17),roof+.03],side);
